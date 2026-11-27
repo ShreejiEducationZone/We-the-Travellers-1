@@ -1,0 +1,28 @@
+import { Topic } from '../types';
+
+export const roadmap: Topic[] = [
+  { id: 'page-1', title: 'Hello Friends' },
+  { id: 'page-2', title: 'Next Number Game' },
+  { id: 'page-3', title: 'Climb to 9,000' },
+  { id: 'page-4', title: 'Place Value & Tokens' },
+  { id: 'page-5', title: 'Beyond 10,000' },
+  { id: 'page-6', title: 'Number Bridge' },
+  { id: 'page-7', title: 'Number Express' },
+  { id: 'page-8', title: 'Increasing Order' },
+  { id: 'page-9', title: 'Compare by Place Value' },
+  { id: 'page-10', title: 'Digit Swap' },
+  { id: 'page-11', title: 'Nearest 10s, 100s & 1,000s' },
+  { id: 'page-12', title: 'Rounding Table Practice' },
+  { id: 'page-13', title: 'Same Rounding Result' },
+  { id: 'page-14', title: 'Think & Write Q&A' },
+  { id: 'page-15', title: 'Slow to Fast Travel' },
+  { id: 'page-16', title: 'Cyclist Speed Challenge' },
+  { id: 'page-17', title: 'Large Numbers Around Us' },
+  { id: 'page-18', title: 'River Crossing Puzzle' },
+  { id: 'page-19', title: 'Pile of Pebbles Game' },
+  { id: 'page-20', title: "Mira's Magic 9 Puzzle" },
+  { id: 'page-21', title: 'Magic 9 Pattern Explorer' },
+  { id: 'page-22', title: 'Practice: Numbers & Order' },
+  { id: 'page-23', title: 'Expanded Form & Notes' },
+  { id: 'page-24', title: "King's Horses Puzzle" },
+];

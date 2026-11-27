@@ -1,0 +1,8 @@
+{
+  "name": "We the Travellers — I — Class 5 NCERT Ch 1",
+  "description": "An interactive educational page explaining NCERT Class 5 Mathematics Chapter 1: We the Travellers — I with animated graphics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
