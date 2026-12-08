@@ -296,8 +296,8 @@ export const Page17: React.FC = () => {
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mb-2 text-balance">
-              A book has around <span className="text-blue-600 tabular-nums">{bookPages} pages</span>,
-              with about <span className="text-indigo-600 tabular-nums">{wordsPerPage} words</span> on
+              A book has around <span className="text-blue-600 tabular-nums whitespace-nowrap">{bookPages} pages</span>,
+              with about <span className="text-indigo-600 tabular-nums whitespace-nowrap">{wordsPerPage} words</span> on
               each page.
             </h1>
 
@@ -535,7 +535,7 @@ export const Page17: React.FC = () => {
                 <span className="text-sm sm:text-base font-semibold text-slate-800">
                   <strong className="text-emerald-600">(c)</strong> Each student carries{' '}
                   <strong className="text-emerald-700 tabular-nums">{booksPerStudent}</strong>{' '}
-                  books → <strong className="tabular-nums">{fmt(classBooks)} books</strong> in our
+                  books → <strong className="tabular-nums whitespace-nowrap">{fmt(classBooks)} books</strong> in our
                   classroom!
                 </span>
                 <div className="flex items-center gap-2">

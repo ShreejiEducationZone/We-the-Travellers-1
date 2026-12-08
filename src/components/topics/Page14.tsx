@@ -82,7 +82,7 @@ const QNA_QUESTIONS: RoundingQnaItem[] = [
     id: '3a',
     tag: 'Q3 (a)',
     promptPrefix: 'Which number has the same ',
-    highlight: 'nearest ten and nearest hundred',
+    highlight: 'nearest\u00A0ten and nearest\u00A0hundred',
     promptSuffix: '?',
     options: ['426', '438', '402', '463'],
     correctAnswer: '402',
@@ -92,7 +92,7 @@ const QNA_QUESTIONS: RoundingQnaItem[] = [
     id: '3b',
     tag: 'Q3 (b)',
     promptPrefix: 'Which number has the same ',
-    highlight: 'nearest hundred and nearest thousand',
+    highlight: 'nearest\u00A0hundred and nearest\u00A0thousand',
     promptSuffix: '?',
     options: ['3,025', '3,140', '3,620', '4,310'],
     correctAnswer: '3,025',
@@ -102,7 +102,7 @@ const QNA_QUESTIONS: RoundingQnaItem[] = [
     id: '3c',
     tag: 'Q3 (c)',
     promptPrefix: 'Which number has the same ',
-    highlight: 'nearest ten, hundred and thousand',
+    highlight: 'nearest\u00A0ten, hundred and thousand',
     promptSuffix: '?',
     options: ['2,030', '2,104', '2,003', '2,498'],
     correctAnswer: '2,003',
@@ -540,7 +540,13 @@ export const Page14: React.FC = () => {
 
               <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight leading-snug mb-2 text-balance">
                 {currentQ.promptPrefix}
-                <span className="text-blue-600">{currentQ.highlight}</span>
+                <span
+                  className={`text-blue-600 ${
+                    currentQ.highlight.length <= 20 ? 'whitespace-nowrap' : ''
+                  }`}
+                >
+                  {currentQ.highlight}
+                </span>
                 {currentQ.promptSuffix}
               </h1>
               <p className="text-sm text-gray-500 mb-6">
@@ -654,7 +660,7 @@ export const Page14: React.FC = () => {
             </div>
 
             <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight leading-tight mb-2">
-              All <span className="text-emerald-600">6 Questions</span> Solved!
+              All <span className="text-emerald-600 whitespace-nowrap">6 Questions</span> Solved!
             </h1>
 
             <p className="text-sm sm:text-base text-gray-600 mb-6">

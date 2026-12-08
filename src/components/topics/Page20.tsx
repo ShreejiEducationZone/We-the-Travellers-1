@@ -356,7 +356,7 @@ export const Page20: React.FC = () => {
                 Step 1 of 3
               </span>
               <h1 className="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight mb-2">
-                Take any <span className="text-blue-600">2 different digits</span>
+                Take any <span className="text-blue-600 whitespace-nowrap">2 different digits</span>
               </h1>
               <p className="text-sm sm:text-base text-slate-500 mb-6">
                 Tap any 2 digits below (for example: 4 and 5)

@@ -16,8 +16,9 @@ import { useAppContext } from '../../context/AppContext';
 import { useDoubleTapHandler } from '../../hooks/useTapNavigation';
 import { Mascot3D } from '../mascot/Mascot3D';
 import { MascotMood } from '../mascot/mascotTypes';
+import { Page7WordBuilder, WORD_BUILDER_CHALLENGES } from './Page7WordBuilder';
 
-type Page7Stage = 'intro' | 'play' | 'complete';
+type Page7Stage = 'intro' | 'play' | 'word-builder-intro' | 'word-builder' | 'complete';
 type ChallengeMode = 'to-words' | 'to-number';
 type TrainPhase = 'ready' | 'departing';
 
@@ -202,6 +203,7 @@ export const Page7: React.FC = () => {
   const [boardScale, setBoardScale] = useState<number>(1);
 
   const [trainIdx, setTrainIdx] = useState<number>(0);
+  const [wbIdx, setWbIdx] = useState<number>(0);
   const [completedIds, setCompletedIds] = useState<number[]>([]);
 
   // Mode A ('to-words') state: selected tile indices from wordBank
@@ -306,7 +308,7 @@ export const Page7: React.FC = () => {
       jumpToTrain(trainIdx + 1);
     } else {
       clearDepartTimers();
-      setStage('complete');
+      setStage('word-builder-intro');
     }
   }, [trainIdx, jumpToTrain, clearDepartTimers]);
 
@@ -402,7 +404,7 @@ export const Page7: React.FC = () => {
           setShowClue(false);
           setShowAnswer(false);
         } else {
-          setStage('complete');
+          setStage('word-builder-intro');
         }
       }, 1220);
 
@@ -485,16 +487,26 @@ export const Page7: React.FC = () => {
 
   const handleReplayAll = () => {
     setCompletedIds([]);
+    setWbIdx(0);
     jumpToTrain(0);
     setStage('intro');
   };
 
-  // Click open sky to start or skip to next train
+  // Click open sky to start or skip to next stage
   const handleStageTap = () => {
     if (stage === 'intro') {
       setStage('play');
     } else if (stage === 'play') {
       handleAdvanceImmediate();
+    } else if (stage === 'word-builder-intro') {
+      setWbIdx(0);
+      setStage('word-builder');
+    } else if (stage === 'word-builder') {
+      if (wbIdx < WORD_BUILDER_CHALLENGES.length - 1) {
+        setWbIdx((prev) => prev + 1);
+      } else {
+        setStage('complete');
+      }
     } else if (stage === 'complete') {
       nextTopic();
     }
@@ -502,6 +514,16 @@ export const Page7: React.FC = () => {
 
   const handleStageBack = () => {
     if (stage === 'complete') {
+      setWbIdx(WORD_BUILDER_CHALLENGES.length - 1);
+      setStage('word-builder');
+    } else if (stage === 'word-builder') {
+      if (wbIdx > 0) {
+        setWbIdx((prev) => prev - 1);
+      } else {
+        setStage('word-builder-intro');
+      }
+    } else if (stage === 'word-builder-intro') {
+      jumpToTrain(TRAIN_CHALLENGES.length - 1);
       setStage('play');
     } else if (stage === 'play') {
       if (trainIdx > 0) {
@@ -582,7 +604,7 @@ export const Page7: React.FC = () => {
             fill="#86EFAC"
             fillOpacity="0.58"
           />
-          {stage !== 'play' && (
+          {stage !== 'play' && stage !== 'word-builder' && (
             <>
               <rect x="0" y="254" width="1440" height="166" fill="#4ADE80" fillOpacity="0.45" />
               <rect x="0" y="250" width="1440" height="6" fill="#64748B" fillOpacity="0.55" />
@@ -728,6 +750,19 @@ export const Page7: React.FC = () => {
                   >
                     <Eye size={14} />
                     <span>{showAnswer ? 'Hide Answer' : 'Answer'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      clearDepartTimers();
+                      setStage('word-builder');
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border bg-blue-50/90 hover:bg-blue-100 border-blue-200 text-blue-700 text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    <span>Word Builder</span>
+                    <ArrowRight size={13} />
                   </button>
                 </div>
               </div>
@@ -996,7 +1031,15 @@ export const Page7: React.FC = () => {
                       </span>
 
                       {currentTrain.mode === 'to-number' ? (
-                        <div className="w-full py-3.5 px-4 rounded-xl bg-white border-2 border-amber-200 text-center text-2xl font-bold text-slate-900 leading-snug text-balance shadow-xs">
+                        <div
+                          className={`w-full py-3.5 px-4 rounded-xl bg-white border-2 border-amber-200 text-center font-bold text-slate-900 leading-snug whitespace-nowrap shadow-xs ${
+                            currentTrain.wordName.length > 34
+                              ? 'text-lg'
+                              : currentTrain.wordName.length > 26
+                              ? 'text-xl'
+                              : 'text-2xl'
+                          }`}
+                        >
                           {currentTrain.wordName}
                         </div>
                       ) : (
@@ -1221,6 +1264,60 @@ export const Page7: React.FC = () => {
           </motion.div>
         )}
 
+        {/* STAGE 2B: WORD BUILDER INTRO */}
+        {stage === 'word-builder-intro' && (
+          <motion.div
+            key="wb-intro"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96 }}
+            transition={{ duration: 0.28, ease: 'easeOut' }}
+            className="relative z-10 w-full max-w-2xl mx-auto flex flex-col items-center justify-center text-center px-6"
+          >
+            <div className="mb-4">
+              <Mascot3D mood="happy" width={152} height={162} />
+            </div>
+
+            <p className="text-sm sm:text-base font-semibold text-blue-700 mb-2">
+              All <span className="whitespace-nowrap">14 Express Trains</span> Departed · Part 2
+            </p>
+            <h1 className="text-3xl sm:text-5xl font-bold text-slate-900 tracking-tight leading-tight mb-3 text-balance">
+              Build Number Names in the{' '}
+              <span className="text-blue-600">Word Tray</span>!
+            </h1>
+
+            <p className="text-base sm:text-xl text-slate-700 max-w-xl mb-6">
+              Drag words like <strong className="text-slate-900">One, Twenty, Hundred, Thousand</strong> from the tray to write each number in words, then tap <strong className="text-slate-900">Check</strong>!
+            </p>
+
+            <button
+              type="button"
+              onClick={() => setStage('word-builder')}
+              className="inline-flex items-center gap-2 px-7 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-base transition-colors cursor-pointer shadow-xs"
+            >
+              <Play size={16} />
+              <span>Start Word Builder</span>
+            </button>
+          </motion.div>
+        )}
+
+        {/* STAGE 2C: DRAG-AND-DROP WORD BUILDER GAME */}
+        {stage === 'word-builder' && (
+          <Page7WordBuilder
+            idx={wbIdx}
+            onSelectChallenge={setWbIdx}
+            boardWidth={BOARD_WIDTH}
+            boardHeight={BOARD_HEIGHT}
+            boardScale={boardScale}
+            revealAnswers={revealAnswers}
+            onCompleteAll={() => setStage('complete')}
+            onBackToTrains={() => {
+              jumpToTrain(0);
+              setStage('play');
+            }}
+          />
+        )}
+
         {/* STAGE 3: CLEAN MINIMAL VICTORY SCREEN */}
         {stage === 'complete' && (
           <motion.div
@@ -1236,13 +1333,13 @@ export const Page7: React.FC = () => {
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-bold text-slate-900 tracking-tight leading-tight mb-3 text-balance">
-              All <span className="text-blue-600 tabular-nums">14</span> Express Trains departed!
+              All <span className="text-blue-600 tabular-nums whitespace-nowrap">14</span> Trains &amp; Word Builder Done!
             </h1>
 
             <p className="text-base sm:text-lg text-slate-700 mb-8 max-w-md">
-              You mastered reading and writing numbers with commas from{' '}
-              <strong className="text-slate-900 tabular-nums">7,209</strong> to{' '}
-              <strong className="text-slate-900 tabular-nums">90,009</strong>.
+              You mastered reading and writing numbers with commas and words from{' '}
+              <strong className="text-slate-900 tabular-nums whitespace-nowrap">345</strong> to{' '}
+              <strong className="text-slate-900 tabular-nums whitespace-nowrap">90,009</strong>.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3">

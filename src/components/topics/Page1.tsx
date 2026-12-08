@@ -20,17 +20,17 @@ export const Page1: React.FC = () => {
 
   const storySlides: Record<'story' | 'story2' | 'story3', { image: string; alt: string; text: string }> = {
     story: {
-      image: '/images/image 1.jpg',
+      image: `${import.meta.env.BASE_URL}images/image 1.jpg`,
       alt: 'Ancient travel on foot and animals',
       text: 'Thousands of years ago, people travelled long distances on foot or used animals to travel from one place to another.',
     },
     story2: {
-      image: '/images/invented.png',
+      image: `${import.meta.env.BASE_URL}images/invented.png`,
       alt: 'Evolution of vehicles over time',
       text: 'As time passed, new vehicles were invented — from carts and bicycles to cars and trains.',
     },
     story3: {
-      image: '/images/image 3.jpg',
+      image: `${import.meta.env.BASE_URL}images/image 3.jpg`,
       alt: 'Vehicles on roads today',
       text: 'Do you know how many vehicles are currently in your state? Can you count them all?',
     },
@@ -202,7 +202,7 @@ export const Page1: React.FC = () => {
                 </p>
                 <h1 className="text-4xl sm:text-6xl font-bold text-gray-900 tracking-tight leading-tight">
                   I am <span className="text-violet-600">Sezy</span>, and let&apos;s learn{' '}
-                  <span className="text-blue-600">Patterns in Mathematics</span>
+                  <span className="text-blue-600">Read and Write Numbers</span>
                 </h1>
               </div>
             </motion.div>

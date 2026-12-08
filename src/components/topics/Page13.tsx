@@ -471,10 +471,10 @@ export const Page13: React.FC = () => {
 
             <h1 className="text-3xl sm:text-5xl font-bold text-slate-900 tracking-tight leading-snug mb-5 text-balance">
               <span className="text-blue-600">Vijay</span> rounds to the{' '}
-              <span className="text-blue-600">nearest 100</span>.{' '}
+              <span className="text-blue-600 whitespace-nowrap">nearest 100</span>.{' '}
               <span className="text-indigo-600">Suma</span> rounds the same number to the{' '}
-              <span className="text-indigo-600">nearest 1,000</span> — and both get the{' '}
-              <span className="text-emerald-600">same result</span>!
+              <span className="text-indigo-600 whitespace-nowrap">nearest 1,000</span> — and both get the{' '}
+              <span className="text-emerald-600 whitespace-nowrap">same result</span>!
             </h1>
 
             <p className="text-lg sm:text-xl font-semibold text-slate-600 mb-5">
@@ -778,9 +778,9 @@ export const Page13: React.FC = () => {
             </h1>
 
             <p className="text-sm sm:text-base text-slate-600 mb-5 max-w-md tabular-nums">
-              For <strong className="text-slate-900">7,030</strong> and{' '}
-              <strong className="text-slate-900">6,999</strong>, both Vijay (nearest 100) and Suma
-              (nearest 1,000) get <strong className="text-emerald-700">7,000</strong>.
+              For <strong className="text-slate-900 whitespace-nowrap">7,030</strong> and{' '}
+              <strong className="text-slate-900 whitespace-nowrap">6,999</strong>, both Vijay (<span className="whitespace-nowrap">nearest 100</span>) and Suma
+              (<span className="whitespace-nowrap">nearest 1,000</span>) get <strong className="text-emerald-700 whitespace-nowrap">7,000</strong>.
             </p>
 
             <div className="w-full grid grid-cols-2 gap-3 mb-6">

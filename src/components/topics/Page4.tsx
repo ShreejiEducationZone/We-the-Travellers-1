@@ -15,6 +15,7 @@ import { useMascot } from '../../context/MascotContext';
 import { useAppContext } from '../../context/AppContext';
 import { useDoubleTapHandler } from '../../hooks/useTapNavigation';
 import { Mascot3D } from '../mascot/Mascot3D';
+import { CommaPlacementBox } from '../ui/CommaPlacementBox';
 
 type Page4Stage =
   | 'intro'
@@ -93,6 +94,7 @@ interface ChoiceQuestion {
   correctAnswer: string;
   successNote: string;
   isNumericOptions?: boolean;
+  optionExplanations?: Record<string, string>;
 }
 
 const COMMA_COUNT_QUESTIONS: ChoiceQuestion[] = [
@@ -174,6 +176,97 @@ const COMMA_ROUNDS: CommaRound[] = [
     correctGapIndex: 1, // 14,520
     placeLabels: ['TTh', 'Th', 'H', 'T', 'O'],
   },
+  {
+    raw: '2050',
+    formatted: '2,050',
+    words: 'Two Thousand Fifty',
+    correctGapIndex: 0, // 2,050
+    placeLabels: ['Th', 'H', 'T', 'O'],
+  },
+  {
+    raw: '3009',
+    formatted: '3,009',
+    words: 'Three Thousand Nine',
+    correctGapIndex: 0, // 3,009
+    placeLabels: ['Th', 'H', 'T', 'O'],
+  },
+  {
+    raw: '5640',
+    formatted: '5,640',
+    words: 'Five Thousand Six Hundred Forty',
+    correctGapIndex: 0, // 5,640
+    placeLabels: ['Th', 'H', 'T', 'O'],
+  },
+  {
+    raw: '6905',
+    formatted: '6,905',
+    words: 'Six Thousand Nine Hundred Five',
+    correctGapIndex: 0, // 6,905
+    placeLabels: ['Th', 'H', 'T', 'O'],
+  },
+  {
+    raw: '7080',
+    formatted: '7,080',
+    words: 'Seven Thousand Eighty',
+    correctGapIndex: 0, // 7,080
+    placeLabels: ['Th', 'H', 'T', 'O'],
+  },
+  {
+    raw: '8412',
+    formatted: '8,412',
+    words: 'Eight Thousand Four Hundred Twelve',
+    correctGapIndex: 0, // 8,412
+    placeLabels: ['Th', 'H', 'T', 'O'],
+  },
+  {
+    raw: '10010',
+    formatted: '10,010',
+    words: 'Ten Thousand Ten',
+    correctGapIndex: 1, // 10,010
+    placeLabels: ['TTh', 'Th', 'H', 'T', 'O'],
+  },
+  {
+    raw: '12345',
+    formatted: '12,345',
+    words: 'Twelve Thousand Three Hundred Forty-Five',
+    correctGapIndex: 1, // 12,345
+    placeLabels: ['TTh', 'Th', 'H', 'T', 'O'],
+  },
+  {
+    raw: '30005',
+    formatted: '30,005',
+    words: 'Thirty Thousand Five',
+    correctGapIndex: 1, // 30,005
+    placeLabels: ['TTh', 'Th', 'H', 'T', 'O'],
+  },
+  {
+    raw: '42600',
+    formatted: '42,600',
+    words: 'Forty-Two Thousand Six Hundred',
+    correctGapIndex: 1, // 42,600
+    placeLabels: ['TTh', 'Th', 'H', 'T', 'O'],
+  },
+  {
+    raw: '54090',
+    formatted: '54,090',
+    words: 'Fifty-Four Thousand Ninety',
+    correctGapIndex: 1, // 54,090
+    placeLabels: ['TTh', 'Th', 'H', 'T', 'O'],
+  },
+  {
+    raw: '68125',
+    formatted: '68,125',
+    words: 'Sixty-Eight Thousand One Hundred Twenty-Five',
+    correctGapIndex: 1, // 68,125
+    placeLabels: ['TTh', 'Th', 'H', 'T', 'O'],
+  },
+  {
+    raw: '95432',
+    formatted: '95,432',
+    words: 'Ninety-Five Thousand Four Hundred Thirty-Two',
+    correctGapIndex: 1, // 95,432
+    placeLabels: ['TTh', 'Th', 'H', 'T', 'O'],
+  },
 ];
 
 const WORD_NUM_QUESTIONS: ChoiceQuestion[] = [
@@ -189,6 +282,14 @@ const WORD_NUM_QUESTIONS: ChoiceQuestion[] = [
     ],
     correctAnswer: 'Four Thousand Five Hundred Six',
     successNote: '4,506 is read as Four Thousand Five Hundred Six.',
+    optionExplanations: {
+      'Four Thousand Five Hundred Sixty':
+        'Wrong! "Four Thousand Five Hundred Sixty" is 4,560 in numbers — that does not match 4,506.',
+      'Forty-Five Thousand Six':
+        'Wrong! "Forty-Five Thousand Six" is 45,006 in numbers — that does not match 4,506.',
+      'Four Hundred Fifty-Six':
+        'Wrong! "Four Hundred Fifty-Six" is 456 in numbers — that does not match 4,506.',
+    },
   },
   {
     promptPrefix: 'How do we write ',
@@ -198,6 +299,14 @@ const WORD_NUM_QUESTIONS: ChoiceQuestion[] = [
     correctAnswer: '7,240',
     successNote: 'Seven Thousand Two Hundred Forty is written as 7,240.',
     isNumericOptions: true,
+    optionExplanations: {
+      '7,024':
+        'Wrong! 7,024 in words is "Seven Thousand Twenty-Four" — that does not match Seven Thousand Two Hundred Forty.',
+      '72,400':
+        'Wrong! 72,400 in words is "Seventy-Two Thousand Four Hundred" — that does not match Seven Thousand Two Hundred Forty.',
+      '7,420':
+        'Wrong! 7,420 in words is "Seven Thousand Four Hundred Twenty" — that does not match Seven Thousand Two Hundred Forty.',
+    },
   },
   {
     promptPrefix: 'How do we read ',
@@ -211,41 +320,269 @@ const WORD_NUM_QUESTIONS: ChoiceQuestion[] = [
     ],
     correctAnswer: 'Ten Thousand Three Hundred Five',
     successNote: '10,305 is read as Ten Thousand Three Hundred Five.',
+    optionExplanations: {
+      'Ten Thousand Three Hundred Fifty':
+        'Wrong! "Ten Thousand Three Hundred Fifty" is 10,350 in numbers — that does not match 10,305.',
+      'One Thousand Three Hundred Five':
+        'Wrong! "One Thousand Three Hundred Five" is 1,305 in numbers — that does not match 10,305.',
+      'Ten Thousand Thirty-Five':
+        'Wrong! "Ten Thousand Thirty-Five" is 10,035 in numbers — that does not match 10,305.',
+    },
+  },
+  {
+    promptPrefix: 'How do we write ',
+    highlight: 'Eight Hundred Nine',
+    promptSuffix: ' in numbers?',
+    options: ['890', '809', '8,009', '89'],
+    correctAnswer: '809',
+    successNote: 'Eight Hundred Nine is written as 809.',
+    isNumericOptions: true,
+    optionExplanations: {
+      '890': 'Wrong! 890 in words is "Eight Hundred Ninety" — that does not match Eight Hundred Nine.',
+      '8,009': 'Wrong! 8,009 in words is "Eight Thousand Nine" — that does not match Eight Hundred Nine.',
+      '89': 'Wrong! 89 in words is "Eighty-Nine" — that does not match Eight Hundred Nine.',
+    },
+  },
+  {
+    promptPrefix: 'How do we read ',
+    highlight: '3,070',
+    promptSuffix: ' in words?',
+    options: [
+      'Three Thousand Seven',
+      'Three Thousand Seven Hundred',
+      'Three Thousand Seventy',
+      'Thirty Thousand Seventy',
+    ],
+    correctAnswer: 'Three Thousand Seventy',
+    successNote: '3,070 is read as Three Thousand Seventy.',
+    optionExplanations: {
+      'Three Thousand Seven':
+        'Wrong! "Three Thousand Seven" is 3,007 in numbers — that does not match 3,070.',
+      'Three Thousand Seven Hundred':
+        'Wrong! "Three Thousand Seven Hundred" is 3,700 in numbers — that does not match 3,070.',
+      'Thirty Thousand Seventy':
+        'Wrong! "Thirty Thousand Seventy" is 30,070 in numbers — that does not match 3,070.',
+    },
+  },
+  {
+    promptPrefix: 'How do we write ',
+    highlight: 'Six Thousand Four Hundred Two',
+    promptSuffix: ' in numbers?',
+    options: ['6,420', '6,042', '6,402', '64,002'],
+    correctAnswer: '6,402',
+    successNote: 'Six Thousand Four Hundred Two is written as 6,402.',
+    isNumericOptions: true,
+    optionExplanations: {
+      '6,420':
+        'Wrong! 6,420 in words is "Six Thousand Four Hundred Twenty" — that does not match Six Thousand Four Hundred Two.',
+      '6,042':
+        'Wrong! 6,042 in words is "Six Thousand Forty-Two" — that does not match Six Thousand Four Hundred Two.',
+      '64,002':
+        'Wrong! 64,002 in words is "Sixty-Four Thousand Two" — that does not match Six Thousand Four Hundred Two.',
+    },
+  },
+  {
+    promptPrefix: 'How do we read ',
+    highlight: '9,815',
+    promptSuffix: ' in words?',
+    options: [
+      'Nine Thousand Eight Hundred Fifty',
+      'Nine Thousand Eight Hundred Fifteen',
+      'Nine Thousand Eighteen',
+      'Ninety-Eight Thousand Fifteen',
+    ],
+    correctAnswer: 'Nine Thousand Eight Hundred Fifteen',
+    successNote: '9,815 is read as Nine Thousand Eight Hundred Fifteen.',
+    optionExplanations: {
+      'Nine Thousand Eight Hundred Fifty':
+        'Wrong! "Nine Thousand Eight Hundred Fifty" is 9,850 in numbers — that does not match 9,815.',
+      'Nine Thousand Eighteen':
+        'Wrong! "Nine Thousand Eighteen" is 9,018 in numbers — that does not match 9,815.',
+      'Ninety-Eight Thousand Fifteen':
+        'Wrong! "Ninety-Eight Thousand Fifteen" is 98,015 in numbers — that does not match 9,815.',
+    },
+  },
+  {
+    promptPrefix: 'How do we write ',
+    highlight: 'Twelve Thousand Sixty',
+    promptSuffix: ' in numbers?',
+    options: ['1,260', '12,600', '12,006', '12,060'],
+    correctAnswer: '12,060',
+    successNote: 'Twelve Thousand Sixty is written as 12,060.',
+    isNumericOptions: true,
+    optionExplanations: {
+      '1,260':
+        'Wrong! 1,260 in words is "One Thousand Two Hundred Sixty" — that does not match Twelve Thousand Sixty.',
+      '12,600':
+        'Wrong! 12,600 in words is "Twelve Thousand Six Hundred" — that does not match Twelve Thousand Sixty.',
+      '12,006':
+        'Wrong! 12,006 in words is "Twelve Thousand Six" — that does not match Twelve Thousand Sixty.',
+    },
+  },
+  {
+    promptPrefix: 'How do we read ',
+    highlight: '20,040',
+    promptSuffix: ' in words?',
+    options: [
+      'Two Thousand Forty',
+      'Twenty Thousand Four Hundred',
+      'Twenty Thousand Four',
+      'Twenty Thousand Forty',
+    ],
+    correctAnswer: 'Twenty Thousand Forty',
+    successNote: '20,040 is read as Twenty Thousand Forty.',
+    optionExplanations: {
+      'Two Thousand Forty':
+        'Wrong! "Two Thousand Forty" is 2,040 in numbers — that does not match 20,040.',
+      'Twenty Thousand Four Hundred':
+        'Wrong! "Twenty Thousand Four Hundred" is 20,400 in numbers — that does not match 20,040.',
+      'Twenty Thousand Four':
+        'Wrong! "Twenty Thousand Four" is 20,004 in numbers — that does not match 20,040.',
+    },
+  },
+  {
+    promptPrefix: 'How do we write ',
+    highlight: 'Thirty-Five Thousand Nine Hundred',
+    promptSuffix: ' in numbers?',
+    options: ['3,590', '35,090', '35,900', '35,009'],
+    correctAnswer: '35,900',
+    successNote: 'Thirty-Five Thousand Nine Hundred is written as 35,900.',
+    isNumericOptions: true,
+    optionExplanations: {
+      '3,590':
+        'Wrong! 3,590 in words is "Three Thousand Five Hundred Ninety" — that does not match Thirty-Five Thousand Nine Hundred.',
+      '35,090':
+        'Wrong! 35,090 in words is "Thirty-Five Thousand Ninety" — that does not match Thirty-Five Thousand Nine Hundred.',
+      '35,009':
+        'Wrong! 35,009 in words is "Thirty-Five Thousand Nine" — that does not match Thirty-Five Thousand Nine Hundred.',
+    },
+  },
+  {
+    promptPrefix: 'How do we read ',
+    highlight: '47,208',
+    promptSuffix: ' in words?',
+    options: [
+      'Forty-Seven Thousand Two Hundred Eighty',
+      'Forty-Seven Thousand Two Hundred Eight',
+      'Four Thousand Seven Hundred Twenty-Eight',
+      'Seventy-Four Thousand Two Hundred Eight',
+    ],
+    correctAnswer: 'Forty-Seven Thousand Two Hundred Eight',
+    successNote: '47,208 is read as Forty-Seven Thousand Two Hundred Eight.',
+    optionExplanations: {
+      'Forty-Seven Thousand Two Hundred Eighty':
+        'Wrong! "Forty-Seven Thousand Two Hundred Eighty" is 47,280 in numbers — that does not match 47,208.',
+      'Four Thousand Seven Hundred Twenty-Eight':
+        'Wrong! "Four Thousand Seven Hundred Twenty-Eight" is 4,728 in numbers — that does not match 47,208.',
+      'Seventy-Four Thousand Two Hundred Eight':
+        'Wrong! "Seventy-Four Thousand Two Hundred Eight" is 74,208 in numbers — that does not match 47,208.',
+    },
+  },
+  {
+    promptPrefix: 'How do we write ',
+    highlight: 'Fifty Thousand Seven',
+    promptSuffix: ' in numbers?',
+    options: ['5,007', '50,070', '50,700', '50,007'],
+    correctAnswer: '50,007',
+    successNote: 'Fifty Thousand Seven is written as 50,007.',
+    isNumericOptions: true,
+    optionExplanations: {
+      '5,007': 'Wrong! 5,007 in words is "Five Thousand Seven" — that does not match Fifty Thousand Seven.',
+      '50,070': 'Wrong! 50,070 in words is "Fifty Thousand Seventy" — that does not match Fifty Thousand Seven.',
+      '50,700': 'Wrong! 50,700 in words is "Fifty Thousand Seven Hundred" — that does not match Fifty Thousand Seven.',
+    },
+  },
+  {
+    promptPrefix: 'How do we read ',
+    highlight: '84,092',
+    promptSuffix: ' in words?',
+    options: [
+      'Eighty-Four Thousand Nine Hundred Two',
+      'Forty-Eight Thousand Ninety-Two',
+      'Eighty-Four Thousand Ninety-Two',
+      'Eight Thousand Four Hundred Ninety-Two',
+    ],
+    correctAnswer: 'Eighty-Four Thousand Ninety-Two',
+    successNote: '84,092 is read as Eighty-Four Thousand Ninety-Two.',
+    optionExplanations: {
+      'Eighty-Four Thousand Nine Hundred Two':
+        'Wrong! "Eighty-Four Thousand Nine Hundred Two" is 84,902 in numbers — that does not match 84,092.',
+      'Forty-Eight Thousand Ninety-Two':
+        'Wrong! "Forty-Eight Thousand Ninety-Two" is 48,092 in numbers — that does not match 84,092.',
+      'Eight Thousand Four Hundred Ninety-Two':
+        'Wrong! "Eight Thousand Four Hundred Ninety-Two" is 8,492 in numbers — that does not match 84,092.',
+    },
   },
 ];
 
 type PlaceKey = 'tth' | 'th' | 'h' | 't' | 'o';
+type PlaceMode = 'h' | 'th' | 'tth';
 
 interface TokenRound {
   target: number;
-  useTTh: boolean;
+  placeMode: PlaceMode;
   counts: Record<PlaceKey, number>;
   expandedText: string;
   subtitle: string;
 }
 
+const buildTokenRound = (target: number, subtitle: string): TokenRound => {
+  const tth = Math.floor(target / 10000);
+  const th = Math.floor((target % 10000) / 1000);
+  const h = Math.floor((target % 1000) / 100);
+  const t = Math.floor((target % 100) / 10);
+  const o = target % 10;
+  const placeMode: PlaceMode = target >= 10000 ? 'tth' : target >= 1000 ? 'th' : 'h';
+
+  const parts: string[] = [];
+  if (placeMode === 'tth') {
+    parts.push(`${tth} ${tth === 1 ? 'Ten Thousand' : 'Ten Thousands'}`);
+  }
+  if (placeMode !== 'h') {
+    parts.push(`${th} ${th === 1 ? 'Thousand' : 'Thousands'}`);
+  }
+  parts.push(`${h} ${h === 1 ? 'Hundred' : 'Hundreds'}`);
+  parts.push(`${t} ${t === 1 ? 'Ten' : 'Tens'}`);
+  parts.push(`${o} ${o === 1 ? 'One' : 'Ones'}`);
+
+  return {
+    target,
+    placeMode,
+    counts: { tth, th, h, t, o },
+    expandedText: parts.join(' + '),
+    subtitle,
+  };
+};
+
 const TOKEN_ROUNDS: TokenRound[] = [
-  {
-    target: 1380,
-    useTTh: false,
-    counts: { tth: 0, th: 1, h: 3, t: 8, o: 0 },
-    expandedText: '1 Thousand + 3 Hundreds + 8 Tens + 0 Ones',
-    subtitle: 'Notice the 0 in the Ones place — no 1-tokens needed!',
-  },
-  {
-    target: 9123,
-    useTTh: false,
-    counts: { tth: 0, th: 9, h: 1, t: 2, o: 3 },
-    expandedText: '9 Thousands + 1 Hundred + 2 Tens + 3 Ones',
-    subtitle: 'Use the same digits 0–9 in different places to build big numbers.',
-  },
-  {
-    target: 10245,
-    useTTh: true,
-    counts: { tth: 1, th: 0, h: 2, t: 4, o: 5 },
-    expandedText: '1 Ten Thousand + 0 Thousands + 2 Hundreds + 4 Tens + 5 Ones',
-    subtitle: 'Bonus challenge using the new TTh (10,000) token!',
-  },
+  // Hundreds (7 levels)
+  buildTokenRound(245, 'Start with Hundreds (100), Tens (10), and Ones (1)!'),
+  buildTokenRound(508, 'Notice the 0 in the Tens place — no 10-tokens needed!'),
+  buildTokenRound(720, 'Notice the 0 in the Ones place — no 1-tokens needed!'),
+  buildTokenRound(400, 'Build 400 using only 100-tokens!'),
+  buildTokenRound(863, 'Use 8 Hundreds, 6 Tens, and 3 Ones.'),
+  buildTokenRound(905, 'Watch the 0 in Tens — skip 10-tokens!'),
+  buildTokenRound(690, '6 Hundreds and 9 Tens make 690.'),
+  // Thousands (9 levels)
+  buildTokenRound(1380, 'Notice the 0 in the Ones place — no 1-tokens needed!'),
+  buildTokenRound(9123, 'Use the same digits 0–9 in different places to build big numbers.'),
+  buildTokenRound(2407, 'Zero in the Tens place — skip the 10-tokens!'),
+  buildTokenRound(3050, 'Zeros in Hundreds and Ones — only Th and T tokens needed.'),
+  buildTokenRound(4600, '4 Thousands and 6 Hundreds make 4,600!'),
+  buildTokenRound(5009, '5 Thousands and 9 Ones — watch both middle zeros!'),
+  buildTokenRound(6714, 'Place tokens carefully across Th, H, T, and O.'),
+  buildTokenRound(7082, '7 Thousands, 0 Hundreds, 8 Tens, 2 Ones.'),
+  buildTokenRound(8901, '8 Thousands, 9 Hundreds, 0 Tens, 1 One.'),
+  // Ten Thousands (9 levels)
+  buildTokenRound(10245, 'Bonus challenge using the new TTh (10,000) token!'),
+  buildTokenRound(12300, '1 Ten Thousand + 2 Thousands + 3 Hundreds!'),
+  buildTokenRound(15048, 'Notice the 0 in Hundreds — no 100-tokens needed.'),
+  buildTokenRound(20605, 'Zeros in Thousands and Tens — check each place carefully!'),
+  buildTokenRound(24130, '2 Ten Thousands + 4 Thousands + 1 Hundred + 3 Tens.'),
+  buildTokenRound(35004, 'Watch the two zeros in Hundreds and Tens!'),
+  buildTokenRound(40070, 'Only TTh (10,000) and T (10) tokens are needed here!'),
+  buildTokenRound(56819, 'All 5 places have tokens — build 56,819!'),
+  buildTokenRound(89052, 'Final token challenge: 89,052!'),
 ];
 
 interface PlaceMeta {
@@ -545,6 +882,7 @@ export const Page4: React.FC = () => {
   const [wordQuizIdx, setWordQuizIdx] = useState<number>(0);
   const [wordQuizSolved, setWordQuizSolved] = useState<boolean>(false);
   const [wordQuizWrongOpt, setWordQuizWrongOpt] = useState<string | null>(null);
+  const [wordQuizShakeOpt, setWordQuizShakeOpt] = useState<string | null>(null);
 
   const wrongGapTimerRef = useRef<number | null>(null);
 
@@ -652,6 +990,7 @@ export const Page4: React.FC = () => {
         setWordQuizIdx((prev) => prev - 1);
         setWordQuizSolved(false);
         setWordQuizWrongOpt(null);
+        setWordQuizShakeOpt(null);
       } else {
         setStage('token-game');
       }
@@ -687,8 +1026,10 @@ export const Page4: React.FC = () => {
     } else if (stage === 'comma-learn') {
       setStage('chart-game');
     } else if (stage === 'chart-game') {
-      if (selectedLevel > 0) {
-        setSelectedLevel((prev) => prev - 1);
+      if (unlockedLevel > 0) {
+        const prev = unlockedLevel - 1;
+        setUnlockedLevel(prev);
+        setSelectedLevel(prev);
       } else {
         setStage('intro');
       }
@@ -737,7 +1078,7 @@ export const Page4: React.FC = () => {
       setCommaHint('');
     } else {
       setWrongGapIdx(gapIdx);
-      setCommaHint('Wrong place, try again!');
+      setCommaHint('Wrong! Try again — count 3 digits from the right.');
       if (wrongGapTimerRef.current) window.clearTimeout(wrongGapTimerRef.current);
       wrongGapTimerRef.current = window.setTimeout(() => {
         setWrongGapIdx(null);
@@ -758,9 +1099,12 @@ export const Page4: React.FC = () => {
 
   // --- Step 3 Handlers ---
   const currentTokenRound = TOKEN_ROUNDS[tokenRoundIdx];
-  const activePlaces: PlaceKey[] = currentTokenRound.useTTh
-    ? ['tth', 'th', 'h', 't', 'o']
-    : ['th', 'h', 't', 'o'];
+  const activePlaces: PlaceKey[] =
+    currentTokenRound.placeMode === 'tth'
+      ? ['tth', 'th', 'h', 't', 'o']
+      : currentTokenRound.placeMode === 'th'
+      ? ['th', 'h', 't', 'o']
+      : ['h', 't', 'o'];
 
   const builtTotal =
     tokenCounts.tth * 10000 +
@@ -840,12 +1184,14 @@ export const Page4: React.FC = () => {
     if (option === currentWordQuestion.correctAnswer) {
       setWordQuizSolved(true);
       setWordQuizWrongOpt(null);
+      setWordQuizShakeOpt(null);
     } else {
       setWordQuizWrongOpt(option);
+      setWordQuizShakeOpt(option);
       if (wrongGapTimerRef.current) window.clearTimeout(wrongGapTimerRef.current);
       wrongGapTimerRef.current = window.setTimeout(() => {
-        setWordQuizWrongOpt(null);
-      }, 650);
+        setWordQuizShakeOpt(null);
+      }, 550);
     }
   };
 
@@ -854,6 +1200,7 @@ export const Page4: React.FC = () => {
       setWordQuizIdx((prev) => prev + 1);
       setWordQuizSolved(false);
       setWordQuizWrongOpt(null);
+      setWordQuizShakeOpt(null);
     } else {
       setStage('complete');
     }
@@ -911,7 +1258,7 @@ export const Page4: React.FC = () => {
             </h1>
             <p className="text-sm sm:text-lg text-gray-600 max-w-2xl mb-7 leading-relaxed">
               In a place value chart, each column moving left becomes{' '}
-              <strong className="text-gray-900">10 times bigger (×10)</strong>. After Thousands (<strong className="text-gray-900">Th</strong>), we add a new column <strong className="text-purple-700">TTh</strong> for <strong className="text-gray-900">Ten Thousand</strong>.
+              <strong className="text-gray-900">10 times bigger (×10)</strong>. After Thousands (<strong className="text-gray-900">Th</strong>), we add a new column <strong className="text-purple-700">TTh</strong> for <strong className="text-gray-900 whitespace-nowrap">Ten Thousand</strong>.
             </p>
 
             {/* Simple Visual Preview of the 5 Columns */}
@@ -938,7 +1285,7 @@ export const Page4: React.FC = () => {
                 ))}
               </div>
               <p className="text-xs sm:text-sm text-gray-600 mt-3">
-                10 Ones = 1 Ten · 10 Tens = 1 Hundred · 10 Hundreds = 1 Thousand · 10 Thousands = <strong className="text-purple-700">10,000</strong>
+                <span className="whitespace-nowrap">10 Ones = 1 Ten</span> · <span className="whitespace-nowrap">10 Tens = 1 Hundred</span> · <span className="whitespace-nowrap">10 Hundreds = 1 Thousand</span> · <span className="whitespace-nowrap">10 Thousands = <strong className="text-purple-700">10,000</strong></span>
               </p>
             </div>
           </motion.div>
@@ -1074,14 +1421,22 @@ export const Page4: React.FC = () => {
                       {PLACE_LEVELS.map((row, rowIdx) => {
                         const isUnlocked = rowIdx <= unlockedLevel;
                         const isSelected = rowIdx === selectedLevel;
+                        const canPreviewRow = isUnlocked && rowIdx < unlockedLevel;
 
                         return (
-                          <button
+                          <div
                             key={row.value}
-                            type="button"
-                            disabled={!isUnlocked}
+                            role={canPreviewRow ? 'button' : undefined}
+                            tabIndex={canPreviewRow ? 0 : undefined}
                             onClick={(e) => {
-                              if (isUnlocked && rowIdx < unlockedLevel) {
+                              if (canPreviewRow) {
+                                e.stopPropagation();
+                                setSelectedLevel(rowIdx);
+                              }
+                            }}
+                            onKeyDown={(e) => {
+                              if (canPreviewRow && (e.key === 'Enter' || e.key === ' ')) {
+                                e.preventDefault();
                                 e.stopPropagation();
                                 setSelectedLevel(rowIdx);
                               }
@@ -1093,9 +1448,11 @@ export const Page4: React.FC = () => {
                                 ? rowIdx === 4
                                   ? 'bg-purple-50/70'
                                   : 'bg-blue-50/70'
-                                : isUnlocked
+                                : canPreviewRow
                                 ? 'bg-white hover:bg-gray-50 cursor-pointer'
-                                : 'bg-gray-50/40 cursor-default'
+                                : isUnlocked
+                                ? 'bg-white'
+                                : 'bg-gray-50/40'
                             }`}
                           >
                             {row.digits.map((digit, colIdx) => (
@@ -1126,7 +1483,7 @@ export const Page4: React.FC = () => {
                                 )}
                               </div>
                             ))}
-                          </button>
+                          </div>
                         );
                       })}
                     </div>
@@ -1239,7 +1596,7 @@ export const Page4: React.FC = () => {
                   <span className="text-rose-600 mx-0.5">,</span>
                   <span>000</span>
                 </div>
-                <div className="text-xs font-medium text-gray-500 mt-1">
+                <div className="text-xs font-medium text-gray-500 mt-1 whitespace-nowrap">
                   Ten Thousand
                 </div>
               </div>
@@ -1259,7 +1616,7 @@ export const Page4: React.FC = () => {
           >
             <h1 className="text-3xl sm:text-5xl font-bold text-gray-900 tracking-tight leading-tight mb-3 text-balance">
               {currentCommaQuestion.promptPrefix}
-              <span className="text-blue-600 tabular-nums">{currentCommaQuestion.highlight}</span>
+              <span className="text-blue-600 tabular-nums whitespace-nowrap">{currentCommaQuestion.highlight}</span>
               {currentCommaQuestion.promptSuffix}
             </h1>
             <p className="text-sm sm:text-lg text-gray-600 mb-8">
@@ -1344,120 +1701,25 @@ export const Page4: React.FC = () => {
         {/* STEP 2C: PLAY — INTERACTIVE COMMA PLACEMENT GAME */}
         {stage === 'comma-game' && (
           <motion.div
-            key="comma-game"
+            key={`comma-game-${commaRoundIdx}`}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25, ease: 'easeOut' }}
             className="w-full max-w-3xl mx-auto flex flex-col items-center justify-center text-center px-4"
           >
-            <h1 className="text-3xl sm:text-5xl font-bold text-gray-900 tracking-tight leading-tight mb-3 text-balance">
-              Where does the comma go in{' '}
-              <span className="text-blue-600 tabular-nums">{currentCommaRound.raw}</span>?
-            </h1>
-            <p className="text-sm sm:text-lg text-gray-600 mb-8">
-              Select the right place and tap for the comma.
-            </p>
-
-            {/* Interactive Digit & Comma Slot Strip */}
-            <div
-              onClick={(e) => {
-                if (!commaSolved) e.stopPropagation();
-              }}
-              className={`bg-white border border-gray-200 rounded-2xl px-4 sm:px-8 py-6 sm:py-8 mb-6 shadow-xs ${
-                commaSolved ? 'cursor-pointer' : 'cursor-default'
-              }`}
-            >
-              <div className="flex items-center justify-center flex-nowrap">
-                {currentCommaRound.raw.split('').map((digit, idx, arr) => {
-                  const isLast = idx === arr.length - 1;
-                  const isRightGroup = idx >= arr.length - 3;
-                  const isCorrectGap = idx === currentCommaRound.correctGapIndex;
-                  const isWrongGap = wrongGapIdx === idx;
-
-                  return (
-                    <React.Fragment key={`${commaRoundIdx}-${idx}`}>
-                      <div
-                        className={`w-12 h-16 sm:w-16 sm:h-20 rounded-xl border-2 flex items-center justify-center text-3xl sm:text-4xl font-bold tabular-nums transition-colors ${
-                          commaSolved
-                            ? isRightGroup
-                              ? 'bg-gray-50 border-gray-200 text-gray-900'
-                              : 'bg-blue-50 border-blue-300 text-blue-700'
-                            : 'bg-gray-50 border-gray-200 text-gray-900'
-                        }`}
-                      >
-                        {digit}
-                      </div>
-
-                      {!isLast && (
-                        <div className="flex items-center mx-1 sm:mx-1.5">
-                          <motion.button
-                            type="button"
-                            disabled={commaSolved}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleGapClick(idx);
-                            }}
-                            animate={isWrongGap ? { x: [0, -5, 5, -4, 4, 0] } : { x: 0 }}
-                            transition={{ duration: 0.3 }}
-                            aria-label={`Place comma after digit ${idx + 1}`}
-                            className={`w-8 h-12 sm:w-10 sm:h-14 rounded-lg flex items-center justify-center text-3xl sm:text-4xl font-bold transition-colors ${
-                              commaSolved && isCorrectGap
-                                ? 'bg-emerald-100 border-2 border-emerald-500 text-emerald-700 cursor-default'
-                                : commaSolved
-                                ? 'bg-transparent border border-transparent text-transparent cursor-default'
-                                : isWrongGap
-                                ? 'bg-rose-100 border-2 border-rose-400 text-rose-600 cursor-pointer'
-                                : 'bg-blue-50/60 hover:bg-blue-100 border-2 border-dashed border-blue-300 hover:border-blue-500 text-blue-500 cursor-pointer'
-                            }`}
-                          >
-                            {commaSolved && isCorrectGap ? ',' : isWrongGap ? '×' : ','}
-                          </motion.button>
-                        </div>
-                      )}
-                    </React.Fragment>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Feedback & Next Button */}
-            <div className="min-h-[100px] flex flex-col items-center justify-start gap-4">
-              <AnimatePresence mode="wait">
-                {commaHint && !commaSolved && (
-                  <motion.div
-                    key="comma-wrong"
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    role="alert"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium"
-                  >
-                    <XCircle size={17} className="shrink-0" />
-                    <span>{commaHint}</span>
-                  </motion.div>
-                )}
-
-                {commaSolved && (
-                  <motion.div
-                    key="comma-solved"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    role="status"
-                    className="flex flex-col items-center gap-2.5"
-                  >
-                    <div className="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
-                      <CheckCircle2 size={20} className="text-emerald-600 shrink-0" />
-                      <span className="text-sm sm:text-base font-medium">
-                        Great! <strong className="tabular-nums text-emerald-800">{currentCommaRound.formatted}</strong> is read as{' '}
-                        <strong className="text-emerald-900">{currentCommaRound.words}</strong>.
-                      </span>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+            <CommaPlacementBox
+              roundKey={`p4-${commaRoundIdx}`}
+              raw={currentCommaRound.raw}
+              formatted={currentCommaRound.formatted}
+              words={currentCommaRound.words}
+              correctGapIndex={currentCommaRound.correctGapIndex}
+              solved={commaSolved}
+              wrongGapIdx={wrongGapIdx}
+              hint={commaHint}
+              onGapClick={handleGapClick}
+              progressLabel={`Question ${commaRoundIdx + 1} of ${COMMA_ROUNDS.length}`}
+            />
           </motion.div>
         )}
 
@@ -1485,7 +1747,7 @@ export const Page4: React.FC = () => {
             {/* Clear Worked Mini-Example Card */}
             <div className="w-full max-w-2xl bg-white border border-gray-200 rounded-2xl p-5">
               <div className="text-base sm:text-lg font-bold text-gray-900 tabular-nums mb-4">
-                1,230 = 1 Thousand + 2 Hundreds + 3 Tens + 0 Ones
+                1,230 = <span className="whitespace-nowrap">1 Thousand</span> + <span className="whitespace-nowrap">2 Hundreds</span> + <span className="whitespace-nowrap">3 Tens</span> + <span className="whitespace-nowrap">0 Ones</span>
               </div>
 
               <div className="grid grid-cols-4 gap-2.5">
@@ -1564,7 +1826,7 @@ export const Page4: React.FC = () => {
                   Step 3 of 3 · Token Builder Game · Challenge {tokenRoundIdx + 1} of {TOKEN_ROUNDS.length}
                 </p>
                 <h1 className="text-2xl font-bold text-gray-900 tracking-tight leading-tight">
-                  Build <span className="text-blue-600 tabular-nums">{formatNumber(currentTokenRound.target)}</span> using place-value tokens
+                  Build <span className="text-blue-600 tabular-nums whitespace-nowrap">{formatNumber(currentTokenRound.target)}</span> using place-value tokens
                 </h1>
               </div>
 
@@ -1601,7 +1863,11 @@ export const Page4: React.FC = () => {
                   {/* Color-Coded Place Value Columns */}
                   <div
                     className={`flex-1 grid gap-2.5 min-h-0 ${
-                      currentTokenRound.useTTh ? 'grid-cols-5' : 'grid-cols-4'
+                      currentTokenRound.placeMode === 'tth'
+                        ? 'grid-cols-5'
+                        : currentTokenRound.placeMode === 'th'
+                        ? 'grid-cols-4'
+                        : 'grid-cols-3'
                     }`}
                   >
                     {activePlaces.map((placeKey) => {
@@ -1859,9 +2125,21 @@ export const Page4: React.FC = () => {
             transition={{ duration: 0.25, ease: 'easeOut' }}
             className="w-full max-w-3xl mx-auto flex flex-col items-center justify-center text-center px-4"
           >
+            <div className="mb-3">
+              <span className="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold tabular-nums">
+                Question {wordQuizIdx + 1} of {WORD_NUM_QUESTIONS.length}
+              </span>
+            </div>
+
             <h1 className="text-2xl sm:text-4xl font-bold text-gray-900 tracking-tight leading-tight mb-3 text-balance">
               {currentWordQuestion.promptPrefix}
-              <span className="text-blue-600 tabular-nums">{currentWordQuestion.highlight}</span>
+              <span
+                className={`text-blue-600 tabular-nums inline-block whitespace-nowrap ${
+                  currentWordQuestion.highlight.length > 20 ? 'text-lg sm:text-3xl md:text-4xl' : ''
+                }`}
+              >
+                {currentWordQuestion.highlight}
+              </span>
               {currentWordQuestion.promptSuffix}
             </h1>
             <p className="text-sm sm:text-base text-gray-600 mb-7">
@@ -1879,6 +2157,7 @@ export const Page4: React.FC = () => {
               {currentWordQuestion.options.map((opt) => {
                 const isCorrect = opt === currentWordQuestion.correctAnswer;
                 const isWrong = wordQuizWrongOpt === opt;
+                const isShaking = wordQuizShakeOpt === opt;
 
                 return (
                   <motion.button
@@ -1891,7 +2170,7 @@ export const Page4: React.FC = () => {
                         handleWordQuizPick(opt);
                       }
                     }}
-                    animate={isWrong ? { x: [0, -6, 6, -4, 4, 0] } : { x: 0 }}
+                    animate={isShaking ? { x: [0, -6, 6, -4, 4, 0] } : { x: 0 }}
                     transition={{ duration: 0.3 }}
                     className={`px-5 py-4 rounded-2xl border-2 font-semibold transition-colors ${
                       currentWordQuestion.isNumericOptions
@@ -1917,15 +2196,18 @@ export const Page4: React.FC = () => {
               <AnimatePresence mode="wait">
                 {wordQuizWrongOpt && !wordQuizSolved && (
                   <motion.div
-                    key="word-quiz-wrong"
+                    key={`word-quiz-wrong-${wordQuizWrongOpt}`}
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
                     role="alert"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium"
+                    className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-medium max-w-2xl text-left"
                   >
-                    <XCircle size={17} className="shrink-0" />
-                    <span>Wrong answer, try again!</span>
+                    <XCircle size={18} className="text-rose-600 shrink-0" />
+                    <span>
+                      {currentWordQuestion.optionExplanations?.[wordQuizWrongOpt] ??
+                        'Wrong answer, try again!'}
+                    </span>
                   </motion.div>
                 )}
 
@@ -1967,7 +2249,7 @@ export const Page4: React.FC = () => {
 
             <p className="text-base sm:text-lg text-gray-600 mb-8 max-w-md">
               You can now read, write, place commas, and build large numbers up to{' '}
-              <strong className="text-gray-900 tabular-nums">10,000</strong>.
+              <strong className="text-gray-900 tabular-nums whitespace-nowrap">10,000</strong>.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3">

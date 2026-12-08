@@ -8,7 +8,7 @@ export const roadmap: Topic[] = [
   { id: 'page-5', title: 'Beyond 10,000' },
   { id: 'page-6', title: 'Number Bridge' },
   { id: 'page-7', title: 'Number Express' },
-  { id: 'page-8', title: 'Increasing Order' },
+  { id: 'page-8', title: 'Ascending & Descending Order' },
   { id: 'page-9', title: 'Compare by Place Value' },
   { id: 'page-10', title: 'Digit Swap' },
   { id: 'page-11', title: 'Nearest 10s, 100s & 1,000s' },

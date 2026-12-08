@@ -596,27 +596,27 @@ export const Page16: React.FC = () => {
               {/* QUESTION HEADLINE */}
               {phase === 'cyclist' && (
                 <h1 className="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-snug mb-3 text-balance">
-                  A cyclist can cover <span className="text-blue-600 tabular-nums">15 km</span> in{' '}
-                  <span className="text-blue-600">one hour</span>. How much distance will she cover
-                  in <span className="text-emerald-600 tabular-nums">4 hours</span>, if she
+                  A cyclist can cover <span className="text-blue-600 tabular-nums whitespace-nowrap">15 km</span> in{' '}
+                  <span className="text-blue-600 whitespace-nowrap">one hour</span>. How much distance will she cover
+                  in <span className="text-emerald-600 tabular-nums whitespace-nowrap">4 hours</span>, if she
                   maintains the same speed?
                 </h1>
               )}
 
               {phase === 'trip-total' && (
                 <h1 className="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-snug mb-3 text-balance">
-                  A school has <span className="text-blue-600 tabular-nums">461 girls</span> and{' '}
-                  <span className="text-indigo-600 tabular-nums">439 boys</span>. First, how many{' '}
-                  <span className="text-emerald-600">total students</span> are going on the trip?
+                  A school has <span className="text-blue-600 tabular-nums whitespace-nowrap">461 girls</span> and{' '}
+                  <span className="text-indigo-600 tabular-nums whitespace-nowrap">439 boys</span>. First, how many{' '}
+                  <span className="text-emerald-600 whitespace-nowrap">total students</span> are going on the trip?
                 </h1>
               )}
 
               {phase === 'trip-vehicles' && (
                 <h1 className="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-snug mb-3 text-balance">
-                  All <span className="text-blue-600 tabular-nums">900 students</span> travel by{' '}
-                  <span className={currentVehicle.accentColor}>{currentVehicle.name}</span>. If{' '}
-                  <span className="tabular-nums">1 {currentVehicle.name}</span> carries{' '}
-                  <span className={`${currentVehicle.accentColor} tabular-nums`}>
+                  All <span className="text-blue-600 tabular-nums whitespace-nowrap">900 students</span> travel by{' '}
+                  <span className={`${currentVehicle.accentColor} whitespace-nowrap`}>{currentVehicle.name}</span>. If{' '}
+                  <span className="tabular-nums whitespace-nowrap">1 {currentVehicle.name}</span> carries{' '}
+                  <span className={`${currentVehicle.accentColor} tabular-nums whitespace-nowrap`}>
                     {currentVehicle.capacity} people
                   </span>
                   , how many {currentVehicle.pluralName.toLowerCase()} are needed?

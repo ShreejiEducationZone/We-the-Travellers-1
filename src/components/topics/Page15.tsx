@@ -797,7 +797,7 @@ export const Page15: React.FC = () => {
             className="absolute inset-0 w-full h-full z-0 overflow-hidden"
           >
             <img
-              src="/images/image 4.png"
+              src={`${import.meta.env.BASE_URL}images/image 4.png`}
               alt="Evolution from slow travel on foot and animals to fast modern vehicles"
               className="w-full h-full object-cover"
             />

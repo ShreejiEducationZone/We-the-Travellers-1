@@ -12,6 +12,8 @@ import {
   ChevronRight,
   Flag,
   ArrowRight,
+  TrendingUp,
+  TrendingDown,
 } from 'lucide-react';
 import { useMascot } from '../../context/MascotContext';
 import { useAppContext } from '../../context/AppContext';
@@ -20,6 +22,7 @@ import { Mascot3D } from '../mascot/Mascot3D';
 import { MascotMood } from '../mascot/mascotTypes';
 
 type Page8Stage = 'intro' | 'play' | 'complete';
+type OrderMode = 'asc' | 'desc';
 
 // Canonical reference dimensions that scale proportionally to fit any viewport with zero scroll
 const BOARD_WIDTH = 1040;
@@ -27,10 +30,137 @@ const BOARD_HEIGHT = 590;
 
 const formatNumber = (n: number) => n.toLocaleString('en-IN');
 
-// Exact 8 numbers from NCERT Class 5 Q3 ("Arrange the numbers below in increasing order")
-const ORIGINAL_NUMBERS = [40347, 34407, 40473, 34740, 73404, 74430, 47340, 18926];
-const EXPECTED_SORTED = [...ORIGINAL_NUMBERS].sort((a, b) => a - b);
-// [18926, 34407, 34740, 40347, 40473, 47340, 73404, 74430]
+interface OrderLevel {
+  id: number;
+  mode: OrderMode;
+  numbers: number[];
+  clue: string;
+}
+
+const ORDER_LEVELS: OrderLevel[] = [
+  // 10 Ascending Order Challenges
+  {
+    id: 1,
+    mode: 'asc',
+    numbers: [40347, 34407, 40473, 34740, 73404, 74430, 47340, 18926],
+    clue: 'Compare Ten Thousands first (18k → 34k → 40k → 47k → 73k → 74k), then check Hundreds!',
+  },
+  {
+    id: 2,
+    mode: 'asc',
+    numbers: [5200, 1400, 8900, 3100, 7500, 2600, 9400, 4800],
+    clue: 'Compare the Thousands digit from smallest (1,400) to largest (9,400)!',
+  },
+  {
+    id: 3,
+    mode: 'asc',
+    numbers: [12500, 8400, 35000, 19200, 4200, 28700, 51000, 64000],
+    clue: '4-digit numbers (4,200 & 8,400) come before 5-digit numbers!',
+  },
+  {
+    id: 4,
+    mode: 'asc',
+    numbers: [21045, 21405, 21054, 21540, 21450, 21504, 20999, 22001],
+    clue: 'Most start with 21 — check Hundreds (0, 4, 5) and Tens carefully!',
+  },
+  {
+    id: 5,
+    mode: 'asc',
+    numbers: [65000, 15000, 45000, 25000, 75000, 35000, 55000, 5000],
+    clue: 'Start from 5,000, then step up by 10,000 (15k → 25k → ... → 75k)!',
+  },
+  {
+    id: 6,
+    mode: 'asc',
+    numbers: [38120, 38210, 38012, 38102, 38201, 38900, 38009, 39000],
+    clue: 'All 38k numbers share the first two digits — compare Hundreds, Tens, and Ones!',
+  },
+  {
+    id: 7,
+    mode: 'asc',
+    numbers: [10099, 9999, 10900, 10009, 11000, 10990, 9909, 10090],
+    clue: 'Watch the 4-digit numbers (9,909 & 9,999), then compare 10,009 → 10,090 → 10,099!',
+  },
+  {
+    id: 8,
+    mode: 'asc',
+    numbers: [56300, 53600, 65300, 35600, 36500, 63500, 50630, 60530],
+    clue: 'Group by Ten Thousands first: 30k (35k, 36k) → 50k (50k, 53k, 56k) → 60k!',
+  },
+  {
+    id: 9,
+    mode: 'asc',
+    numbers: [44100, 41400, 14400, 44010, 44001, 41040, 14040, 40440],
+    clue: 'Compare 14k numbers first, then 40k, 41k, and 44k!',
+  },
+  {
+    id: 10,
+    mode: 'asc',
+    numbers: [79005, 70905, 70095, 79500, 75900, 75090, 70590, 79050],
+    clue: 'Order 70k (70,095 → 70,590 → 70,905), then 75k, then 79k!',
+  },
+  // 10 Descending Order Challenges
+  {
+    id: 11,
+    mode: 'desc',
+    numbers: [2500, 7800, 1200, 9500, 4300, 6100, 3400, 8600],
+    clue: 'Descending means Largest first! Start at 9,500 and go down to 1,200.',
+  },
+  {
+    id: 12,
+    mode: 'desc',
+    numbers: [62000, 14000, 78000, 31000, 54000, 9000, 43000, 71000],
+    clue: 'Start with the largest 5-digit number (78,000) and end with 4-digit 9,000!',
+  },
+  {
+    id: 13,
+    mode: 'desc',
+    numbers: [33450, 34350, 35430, 34530, 33540, 35340, 30540, 36000],
+    clue: 'Start at 36,000, then compare 35k → 34k → 33k → 30k!',
+  },
+  {
+    id: 14,
+    mode: 'desc',
+    numbers: [50090, 50900, 59000, 50009, 50909, 59090, 49999, 51000],
+    clue: 'Largest is 59,090 → 59,000 → 51,000 → 50,909... down to 49,999!',
+  },
+  {
+    id: 15,
+    mode: 'desc',
+    numbers: [66540, 65232, 56380, 53231, 51336, 45858, 71200, 68400],
+    clue: 'Compare Ten Thousands from 71k down to 45k!',
+  },
+  {
+    id: 16,
+    mode: 'desc',
+    numbers: [19876, 19678, 19786, 19867, 19687, 19768, 20001, 18999],
+    clue: '20,001 is biggest! Then order 19,8xx → 19,7xx → 19,6xx down to 18,999.',
+  },
+  {
+    id: 17,
+    mode: 'desc',
+    numbers: [72410, 27410, 74210, 47210, 74120, 71240, 42710, 24710],
+    clue: '74k comes first (74,210 > 74,120), then 72k, 71k, 47k, 42k, 27k, 24k!',
+  },
+  {
+    id: 18,
+    mode: 'desc',
+    numbers: [80000, 79999, 79099, 79909, 79990, 70999, 69999, 75000],
+    clue: 'Start at 80,000, then check each 79k number by Hundreds, Tens, and Ones!',
+  },
+  {
+    id: 19,
+    mode: 'desc',
+    numbers: [48247, 48427, 48724, 48274, 48742, 48472, 49000, 47999],
+    clue: '49,000 is largest, then 48,7xx → 48,4xx → 48,2xx, ending at 47,999!',
+  },
+  {
+    id: 20,
+    mode: 'desc',
+    numbers: [77007, 70770, 77700, 70077, 77070, 70707, 78000, 69900],
+    clue: 'Start at 78,000, then 77,700 → 77,070 → 77,007 → 70,770 → 70,707 → 70,077 → 69,900!',
+  },
+];
 
 const NUMBER_LINE_MAX = 80000;
 const AXIS_LEFT = 48;
@@ -39,7 +169,7 @@ const AXIS_WIDTH = AXIS_RIGHT - AXIS_LEFT; // 896px
 const MAJOR_TICKS = [0, 20000, 40000, 60000, 80000];
 const MINOR_TICKS = [10000, 30000, 50000, 70000];
 
-// 8 ascending slot layout coordinates inside the 992×330 scene
+// 8 slot layout coordinates inside the 992×330 scene
 const SLOT_COUNT = 8;
 const SLOT_WIDTH = 96;
 const TRAIL_LEFT = 46;
@@ -47,8 +177,9 @@ const TRAIL_WIDTH = 900;
 const SLOT_CENTERS_X = Array.from({ length: SLOT_COUNT }, (_, i) =>
   TRAIL_LEFT + SLOT_WIDTH / 2 + i * ((TRAIL_WIDTH - SLOT_WIDTH) / (SLOT_COUNT - 1))
 );
-// Subtle uphill climb from left (smallest) to right (largest)
-const SLOT_TOP_Y = [154, 148, 142, 136, 130, 124, 118, 112];
+// Ascending climbs uphill; Descending walks downhill
+const SLOT_TOP_Y_ASC = [154, 148, 142, 136, 130, 124, 118, 112];
+const SLOT_TOP_Y_DESC = [112, 118, 124, 130, 136, 142, 148, 154];
 const SEZY_WIDTH = 62;
 
 const valueToAxisX = (val: number) =>
@@ -76,7 +207,10 @@ export const Page8: React.FC = () => {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const [boardScale, setBoardScale] = useState<number>(1);
 
-  // Map of ascending slotIndex (0..7) -> placed number
+  const [levelIdx, setLevelIdx] = useState<number>(0);
+  const [completedIds, setCompletedIds] = useState<number[]>([]);
+
+  // Map of slotIndex (0..7) -> placed number
   const [placed, setPlaced] = useState<Record<number, number>>({});
   const [selectedOrigin, setSelectedOrigin] = useState<DragOrigin | null>(null);
   const [activeDrag, setActiveDrag] = useState<ActiveDrag | null>(null);
@@ -153,10 +287,17 @@ export const Page8: React.FC = () => {
     }
   }, [stage, markCompleted]);
 
+  const currentLevel = ORDER_LEVELS[levelIdx];
+  const isAsc = currentLevel.mode === 'asc';
+  const slotTopY = isAsc ? SLOT_TOP_Y_ASC : SLOT_TOP_Y_DESC;
+  const expectedSorted = [...currentLevel.numbers].sort((a, b) =>
+    isAsc ? a - b : b - a
+  );
+
   const placedValuesSet = new Set(Object.values(placed));
-  const availableTrayNumbers = ORIGINAL_NUMBERS.filter((n) => !placedValuesSet.has(n));
+  const availableTrayNumbers = currentLevel.numbers.filter((n) => !placedValuesSet.has(n));
   const allFilled = Object.keys(placed).length === SLOT_COUNT;
-  const answerRibbonText = EXPECTED_SORTED.map(formatNumber).join(' < ');
+  const answerRibbonText = expectedSorted.map(formatNumber).join(isAsc ? ' < ' : ' > ');
 
   // Active number highlighted on the 0–80,000 Number Line
   const activeAxisNumber = activeDrag?.value ?? selectedOrigin?.value ?? previewNumber;
@@ -353,7 +494,7 @@ export const Page8: React.FC = () => {
     applyMove({ source: 'slot', slotIndex, value: placed[slotIndex] }, 'tray');
   };
 
-  // Validate increasing order & animate Sezy climbing the trail!
+  // Validate order & animate Sezy walking the trail!
   const handleCheckOrder = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!allFilled || climbState === 'climbing' || climbState === 'won') return;
@@ -366,19 +507,26 @@ export const Page8: React.FC = () => {
 
     const wrongIndices: number[] = [];
     for (let i = 0; i < SLOT_COUNT; i++) {
-      if (placed[i] !== EXPECTED_SORTED[i]) {
+      if (placed[i] !== expectedSorted[i]) {
         wrongIndices.push(i);
       }
     }
 
     if (wrongIndices.length === 0) {
-      const stepDelay = 200;
+      const stepDelay = 190;
       for (let step = 0; step < SLOT_COUNT; step++) {
         const id = window.setTimeout(() => {
           setSezyStep(step);
           if (step === SLOT_COUNT - 1) {
             setClimbState('won');
-            setFeedbackMsg('Awesome! Every number is arranged in perfect increasing order!');
+            setCompletedIds((prev) =>
+              prev.includes(currentLevel.id) ? prev : [...prev, currentLevel.id]
+            );
+            setFeedbackMsg(
+              isAsc
+                ? 'Awesome! Every number is arranged in ascending order!'
+                : 'Awesome! Every number is arranged in descending order!'
+            );
           }
         }, step * stepDelay + 60);
         climbTimersRef.current.push(id);
@@ -406,6 +554,31 @@ export const Page8: React.FC = () => {
     }
   };
 
+  const selectLevel = useCallback(
+    (targetIdx: number) => {
+      clearClimbTimers();
+      setLevelIdx(targetIdx);
+      setPlaced({});
+      setSelectedOrigin(null);
+      setWrongSlotIndices([]);
+      setFeedbackMsg('');
+      setShowClue(false);
+      setShowAnswer(false);
+      setClimbState('idle');
+      setSezyStep(-1);
+    },
+    [clearClimbTimers]
+  );
+
+  const handleNextLevel = useCallback(() => {
+    if (levelIdx < ORDER_LEVELS.length - 1) {
+      selectLevel(levelIdx + 1);
+    } else {
+      clearClimbTimers();
+      setStage('complete');
+    }
+  }, [levelIdx, selectLevel, clearClimbTimers]);
+
   const handleReset = (e: React.MouseEvent) => {
     e.stopPropagation();
     clearClimbTimers();
@@ -418,24 +591,17 @@ export const Page8: React.FC = () => {
   };
 
   const handleReplayAll = () => {
-    clearClimbTimers();
-    setPlaced({});
-    setSelectedOrigin(null);
-    setWrongSlotIndices([]);
-    setFeedbackMsg('');
-    setShowClue(false);
-    setShowAnswer(false);
-    setClimbState('idle');
-    setSezyStep(-1);
+    setCompletedIds([]);
+    selectLevel(0);
     setStage('intro');
   };
 
   const handleStageTap = () => {
     if (stage === 'intro') {
+      selectLevel(0);
       setStage('play');
     } else if (stage === 'play') {
-      clearClimbTimers();
-      setStage('complete');
+      handleNextLevel();
     } else if (stage === 'complete') {
       nextTopic();
     }
@@ -443,10 +609,15 @@ export const Page8: React.FC = () => {
 
   const handleStageBack = () => {
     if (stage === 'complete') {
+      selectLevel(ORDER_LEVELS.length - 1);
       setStage('play');
     } else if (stage === 'play') {
-      clearClimbTimers();
-      setStage('intro');
+      if (levelIdx > 0) {
+        selectLevel(levelIdx - 1);
+      } else {
+        clearClimbTimers();
+        setStage('intro');
+      }
     } else if (stage === 'intro') {
       prevTopic();
     }
@@ -454,11 +625,11 @@ export const Page8: React.FC = () => {
 
   const handleRootTap = useDoubleTapHandler(handleStageTap, handleStageBack);
 
-  // Sezy position follows the uphill climb along the 8 ascending slots
+  // Sezy position follows the trail along the 8 slots
   const sezyX =
     sezyStep < 0 ? 4 : SLOT_CENTERS_X[sezyStep] - SEZY_WIDTH / 2;
   const sezyTopY =
-    sezyStep < 0 ? 96 : SLOT_TOP_Y[sezyStep] - 66;
+    sezyStep < 0 ? (isAsc ? 96 : 64) : slotTopY[sezyStep] - 66;
 
   const sezyMood: MascotMood =
     climbState === 'won'
@@ -529,7 +700,7 @@ export const Page8: React.FC = () => {
       </div>
 
       <AnimatePresence mode="wait">
-        {/* STAGE 1: SEZY INTRO */}
+        {/* STAGE 1: ASCENDING & DESCENDING EXPLANATION INTRO */}
         {stage === 'intro' && (
           <motion.div
             key="order-intro"
@@ -537,28 +708,101 @@ export const Page8: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96 }}
             transition={{ duration: 0.28, ease: 'easeOut' }}
-            className="relative z-10 w-full max-w-2xl mx-auto flex flex-col items-center justify-center text-center px-6"
+            className="relative z-10 w-full max-w-4xl mx-auto flex flex-col items-center justify-center text-center px-6"
           >
-            <div className="mb-4">
-              <Mascot3D mood="wave" width={156} height={166} />
+            <div className="mb-2">
+              <Mascot3D mood="wave" width={120} height={128} />
             </div>
 
-            <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold text-slate-900 tracking-tight leading-tight mb-3 text-balance">
-              Climb in{' '}
-              <span className="text-blue-600">Increasing Order</span>!
+            <h1 className="text-3xl sm:text-5xl font-bold text-slate-900 tracking-tight leading-tight mb-2 text-balance">
+              Learn <span className="text-blue-600">Ascending</span> &amp;{' '}
+              <span className="text-indigo-600">Descending</span> Order
             </h1>
 
-            <p className="text-base sm:text-xl text-slate-700 max-w-xl">
-              Arrange all <strong className="text-slate-900 tabular-nums">8</strong> numbers from smallest to largest using the live{' '}
-              <strong className="text-slate-900 tabular-nums">0 – 80,000</strong> number line!
+            <p className="text-sm sm:text-base text-slate-700 max-w-2xl mb-5">
+              We can arrange numbers from <strong className="text-slate-900">smallest to largest</strong> or from{' '}
+              <strong className="text-slate-900">largest to smallest</strong> using the{' '}
+              <strong className="text-slate-900 tabular-nums whitespace-nowrap">0 – 80,000</strong> number line!
             </p>
+
+            {/* Clear Side-by-Side Concept Cards */}
+            <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 text-left">
+              <div className="rounded-2xl bg-white/95 border-2 border-blue-200 p-4 shadow-xs">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">
+                    <TrendingUp size={14} />
+                    Ascending (Increasing)
+                  </span>
+                  <span className="text-xs font-bold text-blue-600">Smallest → Largest</span>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 mb-3">
+                  Like climbing <strong className="text-slate-900">UP</strong> stairs — numbers grow bigger at every step (<strong className="text-blue-700">&lt;</strong>).
+                </p>
+                <div className="flex items-end justify-center gap-2 pt-1 tabular-nums">
+                  {[
+                    { v: '120', h: 'h-7' },
+                    { v: '450', h: 'h-9' },
+                    { v: '1,200', h: 'h-11' },
+                    { v: '5,000', h: 'h-14' },
+                  ].map((item, i) => (
+                    <React.Fragment key={item.v}>
+                      {i > 0 && <span className="text-blue-500 font-extrabold text-sm self-center">&lt;</span>}
+                      <div className={`${item.h} px-2.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 font-bold text-xs flex items-center justify-center`}>
+                        {item.v}
+                      </div>
+                    </React.Fragment>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-white/95 border-2 border-indigo-200 p-4 shadow-xs">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">
+                    <TrendingDown size={14} />
+                    Descending (Decreasing)
+                  </span>
+                  <span className="text-xs font-bold text-indigo-600">Largest → Smallest</span>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 mb-3">
+                  Like walking <strong className="text-slate-900">DOWN</strong> stairs — numbers get smaller at every step (<strong className="text-indigo-700">&gt;</strong>).
+                </p>
+                <div className="flex items-end justify-center gap-2 pt-1 tabular-nums">
+                  {[
+                    { v: '5,000', h: 'h-14' },
+                    { v: '1,200', h: 'h-11' },
+                    { v: '450', h: 'h-9' },
+                    { v: '120', h: 'h-7' },
+                  ].map((item, i) => (
+                    <React.Fragment key={item.v}>
+                      {i > 0 && <span className="text-indigo-500 font-extrabold text-sm self-center">&gt;</span>}
+                      <div className={`${item.h} px-2.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 font-bold text-xs flex items-center justify-center`}>
+                        {item.v}
+                      </div>
+                    </React.Fragment>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                selectLevel(0);
+                setStage('play');
+              }}
+              className="inline-flex items-center gap-2 px-7 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-base transition-colors cursor-pointer shadow-xs"
+            >
+              <Play size={16} />
+              <span>Start 20 Challenges (10 Asc + 10 Desc)</span>
+            </button>
           </motion.div>
         )}
 
-        {/* STAGE 2: OPEN-WORLD ASCENDING TRAIL & LIVE NUMBER LINE GAME */}
+        {/* STAGE 2: OPEN-WORLD ASCENDING / DESCENDING TRAIL & LIVE NUMBER LINE GAME */}
         {stage === 'play' && (
           <motion.div
-            key="order-play"
+            key={`order-play-${currentLevel.id}`}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -579,13 +823,59 @@ export const Page8: React.FC = () => {
               className="absolute top-0 left-0 flex flex-col justify-between px-6 py-3"
             >
               {/* TOP FLOATING SKY HUD */}
-              <div className="relative z-30 flex items-start justify-between gap-4 shrink-0">
-                <div>
-                  <p className="text-sm font-semibold text-blue-700 mb-0.5">
-                    Number Line Trail · Smallest to Largest
-                  </p>
-                  <h1 className="text-2xl font-bold text-slate-900 tracking-tight leading-tight">
-                    Arrange the numbers in increasing order
+              <div className="relative z-30 flex items-start justify-between gap-3 shrink-0">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <span
+                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ${
+                        isAsc
+                          ? 'bg-blue-50 border-blue-200 text-blue-700'
+                          : 'bg-indigo-50 border-indigo-200 text-indigo-700'
+                      }`}
+                    >
+                      {isAsc ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                      {isAsc ? 'Ascending' : 'Descending'} · {levelIdx + 1}/{ORDER_LEVELS.length}
+                    </span>
+
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="flex flex-wrap items-center gap-1 cursor-default"
+                    >
+                      {ORDER_LEVELS.map((lvl, idx) => {
+                        const isDone = completedIds.includes(lvl.id);
+                        const isCurrent = idx === levelIdx;
+                        const isLvlAsc = lvl.mode === 'asc';
+                        return (
+                          <button
+                            key={lvl.id}
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              selectLevel(idx);
+                            }}
+                            title={`Challenge ${lvl.id} (${isLvlAsc ? 'Ascending' : 'Descending'})`}
+                            className={`w-5 h-5 rounded-md text-[10px] font-bold tabular-nums transition-colors cursor-pointer ${
+                              isCurrent
+                                ? isLvlAsc
+                                  ? 'bg-blue-600 text-white'
+                                  : 'bg-indigo-600 text-white'
+                                : isDone
+                                ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                                : isLvlAsc
+                                ? 'bg-white/85 hover:bg-white text-slate-600 border border-sky-200'
+                                : 'bg-indigo-50/80 hover:bg-white text-indigo-700 border border-indigo-200'
+                            }`}
+                          >
+                            {lvl.id}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <h1 className="text-xl font-bold text-slate-900 tracking-tight leading-tight">
+                    {isAsc
+                      ? 'Arrange the numbers in ascending order (Smallest → Largest)'
+                      : 'Arrange the numbers in descending order (Largest → Smallest)'}
                   </h1>
                 </div>
 
@@ -660,7 +950,7 @@ export const Page8: React.FC = () => {
                       onClick={(e) => e.stopPropagation()}
                       className="absolute top-0 left-1/2 -translate-x-1/2 z-30 px-4 py-1.5 rounded-xl bg-amber-50/95 border border-amber-300 text-amber-950 text-xs font-semibold whitespace-nowrap cursor-default"
                     >
-                      Clue: Compare Ten Thousands first (18k → 34k → 40k → 47k → 73k → 74k), then check Hundreds!
+                      Clue: {currentLevel.clue}
                     </motion.div>
                   )}
 
@@ -705,9 +995,9 @@ export const Page8: React.FC = () => {
                     strokeWidth="2"
                   />
 
-                  {/* Gentle Rising Stone Path Ribbon Behind the 8 Ascending Slots */}
+                  {/* Gentle Stone Path Ribbon Behind the 8 Slots */}
                   <path
-                    d={`M ${SLOT_CENTERS_X[0]} ${SLOT_TOP_Y[0] + 30} L ${SLOT_CENTERS_X[7]} ${SLOT_TOP_Y[7] + 30}`}
+                    d={`M ${SLOT_CENTERS_X[0]} ${slotTopY[0] + 30} L ${SLOT_CENTERS_X[7]} ${slotTopY[7] + 30}`}
                     fill="none"
                     stroke="#CBD5E1"
                     strokeWidth="12"
@@ -715,7 +1005,7 @@ export const Page8: React.FC = () => {
                     opacity="0.7"
                   />
                   <path
-                    d={`M ${SLOT_CENTERS_X[0]} ${SLOT_TOP_Y[0] + 30} L ${SLOT_CENTERS_X[7]} ${SLOT_TOP_Y[7] + 30}`}
+                    d={`M ${SLOT_CENTERS_X[0]} ${slotTopY[0] + 30} L ${SLOT_CENTERS_X[7]} ${slotTopY[7] + 30}`}
                     fill="none"
                     stroke="#FFFFFF"
                     strokeWidth="3"
@@ -791,7 +1081,7 @@ export const Page8: React.FC = () => {
                       const isWrong = wrongSlotIndices.includes(slotIdx);
                       const isWon = climbState === 'won';
                       return (
-                        <g key={`pin-${val}`}>
+                        <g key={`pin-${slotIdx}-${val}`}>
                           <line
                             x1={px}
                             y1="252"
@@ -871,12 +1161,20 @@ export const Page8: React.FC = () => {
                   <div className="w-1 h-4 bg-emerald-800 rounded-b-sm" />
                 </div>
 
-                {/* Smallest -> Largest Subtle Trail Markers */}
-                <span className="pointer-events-none absolute left-[48px] top-[218px] text-[11px] font-semibold text-emerald-900/75">
-                  Smallest
+                {/* Smallest / Largest Subtle Trail Markers */}
+                <span
+                  className={`pointer-events-none absolute left-[48px] text-[11px] font-semibold text-emerald-900/75 ${
+                    isAsc ? 'top-[218px]' : 'top-[180px]'
+                  }`}
+                >
+                  {isAsc ? 'Smallest' : 'Largest'}
                 </span>
-                <span className="pointer-events-none absolute right-[48px] top-[180px] text-[11px] font-semibold text-emerald-900/75">
-                  Largest
+                <span
+                  className={`pointer-events-none absolute right-[48px] text-[11px] font-semibold text-emerald-900/75 ${
+                    isAsc ? 'top-[180px]' : 'top-[218px]'
+                  }`}
+                >
+                  {isAsc ? 'Largest' : 'Smallest'}
                 </span>
 
                 {/* Animated Sezy Climbing the Increasing-Order Trail */}
@@ -928,7 +1226,7 @@ export const Page8: React.FC = () => {
                         }}
                         style={{
                           left: cx - SLOT_WIDTH / 2,
-                          top: SLOT_TOP_Y[idx],
+                          top: slotTopY[idx],
                           width: SLOT_WIDTH,
                         }}
                         className={`absolute h-[58px] z-20 rounded-xl flex items-center justify-center transition-colors ${
@@ -1002,12 +1300,12 @@ export const Page8: React.FC = () => {
                           )}
                       </motion.div>
 
-                      {/* Crisp "<" Less-Than Connector Between Adjacent Ascending Slots */}
+                      {/* Crisp "<" or ">" Connector Between Adjacent Slots */}
                       {idx < SLOT_COUNT - 1 && (
                         <div
                           style={{
                             left: (cx + SLOT_CENTERS_X[idx + 1]) / 2 - 9,
-                            top: (SLOT_TOP_Y[idx] + SLOT_TOP_Y[idx + 1]) / 2 + 20,
+                            top: (slotTopY[idx] + slotTopY[idx + 1]) / 2 + 20,
                           }}
                           className={`pointer-events-none absolute z-10 w-[18px] h-[18px] rounded-full flex items-center justify-center text-[11px] font-bold transition-colors ${
                             isStepped
@@ -1015,7 +1313,7 @@ export const Page8: React.FC = () => {
                               : 'bg-white/95 text-slate-600 border border-slate-300'
                           }`}
                         >
-                          &lt;
+                          {isAsc ? '<' : '>'}
                         </div>
                       )}
                     </React.Fragment>
@@ -1097,11 +1395,13 @@ export const Page8: React.FC = () => {
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setStage('complete');
+                          handleNextLevel();
                         }}
                         className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition-colors cursor-pointer"
                       >
-                        <span>Finish</span>
+                        <span>
+                          {levelIdx < ORDER_LEVELS.length - 1 ? 'Next Challenge' : 'Finish'}
+                        </span>
                         <ChevronRight size={16} />
                       </button>
                     ) : (
@@ -1112,7 +1412,7 @@ export const Page8: React.FC = () => {
                         className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-500 text-white font-semibold text-sm transition-colors cursor-pointer disabled:cursor-not-allowed"
                       >
                         <Play size={14} />
-                        <span>Let Sezy Climb</span>
+                        <span>{isAsc ? 'Let Sezy Climb' : 'Let Sezy Walk'}</span>
                       </button>
                     )}
                   </div>
@@ -1179,13 +1479,12 @@ export const Page8: React.FC = () => {
 
             <h1 className="text-3xl sm:text-5xl font-bold text-slate-900 tracking-tight leading-tight mb-3 text-balance">
               Great! You mastered{' '}
-              <span className="text-blue-600">Increasing Order</span>!
+              <span className="text-blue-600">Ascending &amp; Descending</span>!
             </h1>
 
             <p className="text-base sm:text-lg text-slate-700 mb-8 max-w-md">
-              Sezy climbed all the way from{' '}
-              <strong className="text-slate-900 tabular-nums">18,926</strong> up to{' '}
-              <strong className="text-slate-900 tabular-nums">74,430</strong>!
+              You completed all <strong className="text-slate-900 tabular-nums whitespace-nowrap">20</strong> challenges (<strong className="text-blue-700 whitespace-nowrap">10 Ascending</strong> + <strong className="text-indigo-700 whitespace-nowrap">10 Descending</strong>) on the{' '}
+              <strong className="text-slate-900 tabular-nums whitespace-nowrap">0 – 80,000</strong> number line!
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3">

@@ -163,7 +163,7 @@ const BRIDGE_LEVELS: BridgeLevel[] = [
   {
     id: 'bridge-i',
     letter: 'i',
-    label: 'Bridge 9 of 9 · Pattern (i)',
+    label: 'Bridge 9 of 17 · Pattern (i)',
     title: 'Complete the 10-plank bridge pattern',
     ruleText: '+1,000 each step',
     ruleHint: '82,350 → 83,350: add 1,000 at every step!',
@@ -173,6 +173,109 @@ const BRIDGE_LEVELS: BridgeLevel[] = [
       [0, 1]
     ),
     trayNumbers: [87350, 84350, 90350, 85350, 89350, 86350, 91350, 88350],
+  },
+  {
+    id: 'bridge-j',
+    letter: 'j',
+    label: 'Bridge 10 of 17 · Pattern (j)',
+    title: 'Fill the missing middle planks in the pattern',
+    ruleText: '+50 each step',
+    ruleHint: '2,100 → ? → 2,200: halfway between 2,100 and 2,200 is 2,150 (+50 each step)!',
+    accent: 'emerald',
+    slots: makeSlots([2100, 2150, 2200, 2250, 2300, 2350, 2400], [0, 2, 4, 6]),
+    trayNumbers: [2250, 2125, 2350, 2150, 2275],
+  },
+  {
+    id: 'bridge-k',
+    letter: 'k',
+    label: 'Bridge 11 of 17 · Pattern (k)',
+    title: 'Fill the missing middle planks in the pattern',
+    ruleText: '+250 each step',
+    ruleHint: 'From 3,000 to 3,750 in 3 steps is +750 ÷ 3 = +250 each step!',
+    accent: 'amber',
+    slots: makeSlots([3000, 3250, 3500, 3750, 4000, 4250, 4500], [0, 3, 6]),
+    trayNumbers: [4000, 3250, 4150, 3500, 3300, 4250],
+  },
+  {
+    id: 'bridge-l',
+    letter: 'l',
+    label: 'Bridge 12 of 17 · Pattern (l)',
+    title: 'Fill the missing start, middle & end planks',
+    ruleText: '+1,000 each step',
+    ruleHint: '13,400 → ? → 15,400 → ? → 17,400: add 1,000 each step (and subtract 1,000 for the first plank)!',
+    accent: 'blue',
+    slots: makeSlots([12400, 13400, 14400, 15400, 16400, 17400, 18400], [1, 3, 5]),
+    trayNumbers: [16400, 12400, 18500, 14400, 18400, 14500],
+  },
+  {
+    id: 'bridge-m',
+    letter: 'm',
+    label: 'Bridge 13 of 17 · Pattern (m)',
+    title: 'Fill the 3-plank middle gaps in the pattern',
+    ruleText: '+500 each step',
+    ruleHint: '20,500 to 22,500 in 4 steps = +2,000 ÷ 4 = +500 each step!',
+    accent: 'rose',
+    slots: makeSlots(
+      [20500, 21000, 21500, 22000, 22500, 23000, 23500, 24000],
+      [0, 4, 7]
+    ),
+    trayNumbers: [23000, 21500, 21000, 23500, 21800, 22000],
+  },
+  {
+    id: 'bridge-n',
+    letter: 'n',
+    label: 'Bridge 14 of 17 · Pattern (n)',
+    title: 'Count backwards and fill the middle planks',
+    ruleText: '−100 each step',
+    ruleHint: '40,300 → ? → 40,100: subtract 100 each step (watch 40,000 − 100 = 39,900)!',
+    accent: 'purple',
+    slots: makeSlots(
+      [40300, 40200, 40100, 40000, 39900, 39800, 39700, 39600],
+      [0, 2, 5, 7]
+    ),
+    trayNumbers: [39900, 40200, 39950, 39700, 40000, 40050],
+  },
+  {
+    id: 'bridge-o',
+    letter: 'o',
+    label: 'Bridge 15 of 17 · Pattern (o)',
+    title: 'Fill the missing middle & end planks',
+    ruleText: '+2,000 each step',
+    ruleHint: '51,000 to 57,000 in 3 steps is +6,000 ÷ 3 = +2,000 each step!',
+    accent: 'emerald',
+    slots: makeSlots(
+      [51000, 53000, 55000, 57000, 59000, 61000, 63000, 65000, 67000],
+      [0, 3, 6]
+    ),
+    trayNumbers: [61000, 53000, 65000, 54000, 59000, 67000, 55000, 66000],
+  },
+  {
+    id: 'bridge-p',
+    letter: 'p',
+    label: 'Bridge 16 of 17 · Pattern (p)',
+    title: 'Bridge the wide middle gaps (+25 pattern)',
+    ruleText: '+25 each step',
+    ruleHint: '15,025 to 15,125 in 4 steps = +100 ÷ 4 = +25 each step!',
+    accent: 'amber',
+    slots: makeSlots(
+      [15025, 15050, 15075, 15100, 15125, 15150, 15175, 15200, 15225],
+      [0, 4, 8]
+    ),
+    trayNumbers: [15150, 15050, 15175, 15060, 15100, 15200, 15075, 15160],
+  },
+  {
+    id: 'bridge-q',
+    letter: 'q',
+    label: 'Bridge 17 of 17 · Pattern (q)',
+    title: 'Complete all start, middle & end planks',
+    ruleText: '−500 each step',
+    ruleHint: '94,000 → ? → 93,000: subtract 500 each step (and add 500 going left before 94,000)!',
+    accent: 'blue',
+    slots: makeSlots(
+      [95000, 94500, 94000, 93500, 93000, 92500, 92000, 91500, 91000, 90500],
+      [2, 4, 7]
+    ),
+    trayNumbers: [92000, 94500, 91000, 93500, 95000, 93250, 90500, 92500],
   },
 ];
 
@@ -738,7 +841,7 @@ export const Page6: React.FC = () => {
             </h1>
 
             <p className="text-base sm:text-xl text-slate-700 max-w-xl">
-              Drag missing numbers from the tray to complete all 9 bridge patterns, then watch Sezy walk safely to the other side.
+              Drag missing numbers from the tray to complete all {BRIDGE_LEVELS.length} bridge patterns, then watch Sezy walk safely to the other side.
             </p>
           </motion.div>
         )}
@@ -771,9 +874,9 @@ export const Page6: React.FC = () => {
                 <div>
                   <div className="flex items-center gap-2.5 mb-0.5">
                     <p className="text-sm font-semibold text-blue-700">
-                      {currentLevel.label}
+                      Bridge {levelIdx + 1} of {BRIDGE_LEVELS.length} · Pattern ({currentLevel.letter})
                     </p>
-                    {/* Compact Bridge Selector (a–i) */}
+                    {/* Compact Bridge Selector (a–q) */}
                     <div
                       onClick={(e) => e.stopPropagation()}
                       className="flex items-center gap-1 cursor-default"
@@ -1404,13 +1507,13 @@ export const Page6: React.FC = () => {
 
             <h1 className="text-3xl sm:text-5xl font-bold text-slate-900 tracking-tight leading-tight mb-3 text-balance">
               Great! Sezy crossed all{' '}
-              <span className="text-blue-600">9 Number Bridges</span>!
+              <span className="text-blue-600">{BRIDGE_LEVELS.length} Number Bridges</span>!
             </h1>
 
             <p className="text-base sm:text-lg text-slate-700 mb-8 max-w-md">
               You mastered every number pattern from{' '}
               <strong className="text-slate-900">(a)</strong> to{' '}
-              <strong className="text-slate-900">(i)</strong>!
+              <strong className="text-slate-900">({BRIDGE_LEVELS[BRIDGE_LEVELS.length - 1].letter})</strong>!
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3">

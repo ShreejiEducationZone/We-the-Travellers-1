@@ -791,8 +791,8 @@ export const Page24: React.FC = () => {
 
       <h1 className="text-3xl sm:text-5xl font-bold text-slate-900 tracking-tight leading-snug mb-3 text-balance">
         Can you do the same with only{' '}
-        <span className="text-blue-600">{count} horses</span> — and the King STILL counts{' '}
-        <span className="text-emerald-600">20</span>?
+        <span className="text-blue-600 whitespace-nowrap">{count} horses</span> — and the King STILL counts{' '}
+        <span className="text-emerald-600 whitespace-nowrap">20</span>?
       </h1>
 
       <p className="text-base sm:text-xl text-slate-600 mb-7 max-w-xl">{subtitle}</p>
@@ -836,7 +836,7 @@ export const Page24: React.FC = () => {
             </h1>
 
             <p className="text-base sm:text-xl text-slate-600 max-w-xl mb-7">
-              Watch how a clever caretaker tricks the King into counting <strong>20 horses</strong>{' '}
+              Watch how a clever caretaker tricks the King into counting <strong className="whitespace-nowrap">20 horses</strong>{' '}
               even when horses are missing!
             </p>
 
@@ -907,8 +907,8 @@ export const Page24: React.FC = () => {
 
                 <div className="flex flex-col items-start text-left pr-2 gap-4">
                   <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight leading-snug">
-                    The King has ONLY <span className="text-blue-600">18 horses</span> — why does he
-                    count <span className="text-emerald-600">20</span>?
+                    The King has ONLY <span className="text-blue-600 whitespace-nowrap">18 horses</span> — why does he
+                    count <span className="text-emerald-600 whitespace-nowrap">20</span>?
                   </h2>
 
                   <div className="w-full rounded-2xl bg-amber-50 border-2 border-amber-200 p-4 text-sm font-semibold text-amber-950 space-y-2">
@@ -1053,8 +1053,8 @@ export const Page24: React.FC = () => {
                 <div className="flex flex-col items-start text-left pr-2 gap-4">
                   <div>
                     <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight leading-snug">
-                      Use <span className="text-blue-600">{activeLevel.target} horses</span> so every
-                      wall has <span className="text-emerald-600">5</span>!
+                      Use <span className="text-blue-600 whitespace-nowrap">{activeLevel.target} horses</span> so every
+                      wall has <span className="text-emerald-600 whitespace-nowrap">5</span>!
                     </h2>
                     <p className="text-sm text-slate-600 mt-1">
                       Tap any room inside the Chopat to place a horse — use{' '}
@@ -1161,7 +1161,7 @@ export const Page24: React.FC = () => {
 
             <p className="text-base sm:text-lg text-slate-600 max-w-xl mb-6">
               You mastered the King&apos;s Horses puzzle — proving how{' '}
-              <strong>18, 16, 12, and even 10 horses</strong> can still look like <strong>20</strong>{' '}
+              <strong>18, 16, 12, and even <span className="whitespace-nowrap">10 horses</span></strong> can still look like <strong>20</strong>{' '}
               using double-counted corners!
             </p>
 

@@ -465,8 +465,8 @@ export const Page21: React.FC = () => {
               <span className="text-blue-600 tabular-nums">{currentExtend.targetDiff}</span>
             </h1>
             <p className="text-sm text-slate-500 mb-5 tabular-nums">
-              Then the number difference will automatically be 9 × {currentExtend.targetDiff} ={' '}
-              {9 * currentExtend.targetDiff}!
+              Then the number difference will automatically be{' '}
+              <span className="whitespace-nowrap">9 × {currentExtend.targetDiff} = {9 * currentExtend.targetDiff}</span>!
             </p>
 
             {/* 1..9 Digit Picker */}

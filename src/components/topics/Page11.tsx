@@ -28,11 +28,13 @@ const LINE_WIDTH = LINE_RIGHT_X - LINE_LEFT_X; // 768px
 const LINE_Y = 186;
 const SEZY_WIDTH = 68;
 
-const START_NUM = 2346;
+const fmt = (n: number) => n.toLocaleString('en-IN');
 
 interface CarrotRound {
-  id: 'tens' | 'hundreds' | 'thousands';
-  unitSingular: string;
+  id: string;
+  unitSingular: 'ten' | 'hundred' | 'thousand' | 'ten thousand';
+  unitPlural: string;
+  startNum: number;
   badgeText: string;
   questionText: React.ReactNode;
   leftVal: number;
@@ -46,128 +48,148 @@ interface CarrotRound {
   wrongJumps: number;
   hopWaypointsLeft: Array<{ from: number; to: number; label: string }>;
   hopWaypointsRight: Array<{ from: number; to: number; label: string }>;
-  blankOptions: number[];
   clueText: string;
   answerText: string;
 }
 
-const CARROT_ROUNDS: CarrotRound[] = [
-  {
-    id: 'tens',
-    unitSingular: 'ten',
-    badgeText: 'Challenge 1 of 3 · Nearest Tens (10s)',
-    questionText: (
-      <>
-        Sezy is hungry at <span className="text-blue-600 tabular-nums">2,346</span>! Its food has
-        been kept at its neighbouring tens{' '}
-        <span className="text-amber-700 tabular-nums">2,340</span> and{' '}
-        <span className="text-emerald-700 tabular-nums">2,350</span>. On which tens should Sezy go
-        to get its food, with the least number of steps?
-      </>
-    ),
-    leftVal: 2340,
-    midVal: 2345,
-    rightVal: 2350,
-    minorStep: 1,
-    correctSide: 'right',
-    correctTarget: 2350,
-    wrongTarget: 2340,
-    correctJumps: 4,
-    wrongJumps: 6,
-    hopWaypointsLeft: [
-      { from: 2346, to: 2345, label: '1' },
-      { from: 2345, to: 2344, label: '2' },
-      { from: 2344, to: 2343, label: '3' },
-      { from: 2343, to: 2342, label: '4' },
-      { from: 2342, to: 2341, label: '5' },
-      { from: 2341, to: 2340, label: '6' },
-    ],
-    hopWaypointsRight: [
-      { from: 2346, to: 2347, label: '1' },
-      { from: 2347, to: 2348, label: '2' },
-      { from: 2348, to: 2349, label: '3' },
-      { from: 2349, to: 2350, label: '4' },
-    ],
-    blankOptions: [2350, 4, 2340, 6],
-    clueText:
-      '2,345 is halfway between 2,340 and 2,350. Since 2,346 is past 2,345, it only needs 4 jumps to reach 2,350 (vs 6 jumps to 2,340).',
-    answerText: '2,350 is the nearest ten of 2,346. It will need 4 jumps to reach 2,350.',
-  },
-  {
-    id: 'hundreds',
-    unitSingular: 'hundred',
-    badgeText: 'Challenge 2 of 3 · Nearest Hundreds (100s)',
-    questionText: (
-      <>
-        Sezy is at <span className="text-blue-600 tabular-nums">2,346</span>. Its food has been kept
-        at its neighbouring hundreds <span className="text-emerald-700 tabular-nums">2,300</span>{' '}
-        and <span className="text-amber-700 tabular-nums">2,400</span>. Which of the two hundreds
-        should Sezy go to?
-      </>
-    ),
-    leftVal: 2300,
-    midVal: 2350,
-    rightVal: 2400,
-    minorStep: 10,
-    correctSide: 'left',
-    correctTarget: 2300,
-    wrongTarget: 2400,
-    correctJumps: 46,
-    wrongJumps: 54,
-    hopWaypointsLeft: [
-      { from: 2346, to: 2330, label: '16' },
-      { from: 2330, to: 2315, label: '31' },
-      { from: 2315, to: 2300, label: '46' },
-    ],
-    hopWaypointsRight: [
-      { from: 2346, to: 2364, label: '18' },
-      { from: 2364, to: 2382, label: '36' },
-      { from: 2382, to: 2400, label: '54' },
-    ],
-    blankOptions: [2300, 46, 2400, 54],
-    clueText:
-      '2,350 is halfway between 2,300 and 2,400. Since 2,346 is before 2,350, it is only 46 jumps from 2,300 (vs 54 jumps to 2,400).',
-    answerText: '2,300 is the nearest hundred of 2,346. It will need 46 jumps to reach 2,300.',
-  },
-  {
-    id: 'thousands',
-    unitSingular: 'thousand',
-    badgeText: 'Challenge 3 of 3 · Nearest Thousands (1,000s)',
-    questionText: (
-      <>
-        Sezy is at <span className="text-blue-600 tabular-nums">2,346</span>. Its food has been kept
-        at its neighbouring thousands <span className="text-emerald-700 tabular-nums">2,000</span>{' '}
-        and <span className="text-amber-700 tabular-nums">3,000</span>. Which number should Sezy go
-        to?
-      </>
-    ),
-    leftVal: 2000,
-    midVal: 2500,
-    rightVal: 3000,
-    minorStep: 100,
-    correctSide: 'left',
-    correctTarget: 2000,
-    wrongTarget: 3000,
-    correctJumps: 346,
-    wrongJumps: 654,
-    hopWaypointsLeft: [
-      { from: 2346, to: 2230, label: '116' },
-      { from: 2230, to: 2115, label: '231' },
-      { from: 2115, to: 2000, label: '346' },
-    ],
-    hopWaypointsRight: [
-      { from: 2346, to: 2564, label: '218' },
-      { from: 2564, to: 2782, label: '436' },
-      { from: 2782, to: 3000, label: '654' },
-    ],
-    blankOptions: [2000, 346, 3000, 654],
-    clueText:
-      '2,500 is halfway between 2,000 and 3,000. Since 2,346 is well before 2,500, it needs 346 jumps to reach 2,000 (vs 654 jumps to 3,000).',
-    answerText: '2,000 is the nearest thousand of 2,346. It will need 346 jumps to reach 2,000.',
-  },
+const buildWaypoints = (
+  startNum: number,
+  target: number,
+  unitByOne: boolean
+): Array<{ from: number; to: number; label: string }> => {
+  const dir = target >= startNum ? 1 : -1;
+  const total = Math.abs(target - startNum);
+  if (unitByOne) {
+    return Array.from({ length: total }, (_, i) => ({
+      from: startNum + dir * i,
+      to: startNum + dir * (i + 1),
+      label: fmt(i + 1),
+    }));
+  }
+  const p1 = startNum + Math.round((target - startNum) / 3);
+  const p2 = startNum + Math.round(((target - startNum) * 2) / 3);
+  return [
+    { from: startNum, to: p1, label: fmt(Math.abs(p1 - startNum)) },
+    { from: p1, to: p2, label: fmt(Math.abs(p2 - startNum)) },
+    { from: p2, to: target, label: fmt(total) },
+  ];
+};
+
+const ROUND_SPECS: Array<{
+  id: string;
+  unitSingular: 'ten' | 'hundred' | 'thousand' | 'ten thousand';
+  unitPlural: string;
+  stepSize: number;
+  startNum: number;
+  introNote?: boolean;
+}> = [
+  // 1-3: NCERT opening examples (2,346)
+  { id: 'tens-1', unitSingular: 'ten', unitPlural: 'Tens (10s)', stepSize: 10, startNum: 2346, introNote: true },
+  { id: 'hundreds-1', unitSingular: 'hundred', unitPlural: 'Hundreds (100s)', stepSize: 100, startNum: 2346 },
+  { id: 'thousands-1', unitSingular: 'thousand', unitPlural: 'Thousands (1,000s)', stepSize: 1000, startNum: 2346 },
+
+  // 4-10: Nearest Tens (10s) from small 2-digit numbers up to 5-digit TTh numbers
+  { id: 'tens-2', unitSingular: 'ten', unitPlural: 'Tens (10s)', stepSize: 10, startNum: 14 },
+  { id: 'tens-3', unitSingular: 'ten', unitPlural: 'Tens (10s)', stepSize: 10, startNum: 27 },
+  { id: 'tens-4', unitSingular: 'ten', unitPlural: 'Tens (10s)', stepSize: 10, startNum: 52 },
+  { id: 'tens-5', unitSingular: 'ten', unitPlural: 'Tens (10s)', stepSize: 10, startNum: 89 },
+  { id: 'tens-6', unitSingular: 'ten', unitPlural: 'Tens (10s)', stepSize: 10, startNum: 472 },
+  { id: 'tens-7', unitSingular: 'ten', unitPlural: 'Tens (10s)', stepSize: 10, startNum: 6848 },
+  { id: 'tens-8', unitSingular: 'ten', unitPlural: 'Tens (10s)', stepSize: 10, startNum: 14323 },
+
+  // 11-17: Nearest Hundreds (100s) from 3-digit numbers up to 5-digit TTh numbers
+  { id: 'hundreds-2', unitSingular: 'hundred', unitPlural: 'Hundreds (100s)', stepSize: 100, startNum: 138 },
+  { id: 'hundreds-3', unitSingular: 'hundred', unitPlural: 'Hundreds (100s)', stepSize: 100, startNum: 583 },
+  { id: 'hundreds-4', unitSingular: 'hundred', unitPlural: 'Hundreds (100s)', stepSize: 100, startNum: 824 },
+  { id: 'hundreds-5', unitSingular: 'hundred', unitPlural: 'Hundreds (100s)', stepSize: 100, startNum: 1470 },
+  { id: 'hundreds-6', unitSingular: 'hundred', unitPlural: 'Hundreds (100s)', stepSize: 100, startNum: 4218 },
+  { id: 'hundreds-7', unitSingular: 'hundred', unitPlural: 'Hundreds (100s)', stepSize: 100, startNum: 9675 },
+  { id: 'hundreds-8', unitSingular: 'hundred', unitPlural: 'Hundreds (100s)', stepSize: 100, startNum: 23140 },
+
+  // 18-23: Nearest Thousands (1,000s) across 4-digit and 5-digit numbers
+  { id: 'thousands-2', unitSingular: 'thousand', unitPlural: 'Thousands (1,000s)', stepSize: 1000, startNum: 1240 },
+  { id: 'thousands-3', unitSingular: 'thousand', unitPlural: 'Thousands (1,000s)', stepSize: 1000, startNum: 3780 },
+  { id: 'thousands-4', unitSingular: 'thousand', unitPlural: 'Thousands (1,000s)', stepSize: 1000, startNum: 5190 },
+  { id: 'thousands-5', unitSingular: 'thousand', unitPlural: 'Thousands (1,000s)', stepSize: 1000, startNum: 7640 },
+  { id: 'thousands-6', unitSingular: 'thousand', unitPlural: 'Thousands (1,000s)', stepSize: 1000, startNum: 12380 },
+  { id: 'thousands-7', unitSingular: 'thousand', unitPlural: 'Thousands (1,000s)', stepSize: 1000, startNum: 46820 },
+
+  // 24-30: Nearest Ten Thousands (10,000s / TTh)
+  { id: 'tth-1', unitSingular: 'ten thousand', unitPlural: 'Ten Thousands (10,000s)', stepSize: 10000, startNum: 12400 },
+  { id: 'tth-2', unitSingular: 'ten thousand', unitPlural: 'Ten Thousands (10,000s)', stepSize: 10000, startNum: 18600 },
+  { id: 'tth-3', unitSingular: 'ten thousand', unitPlural: 'Ten Thousands (10,000s)', stepSize: 10000, startNum: 23500 },
+  { id: 'tth-4', unitSingular: 'ten thousand', unitPlural: 'Ten Thousands (10,000s)', stepSize: 10000, startNum: 37800 },
+  { id: 'tth-5', unitSingular: 'ten thousand', unitPlural: 'Ten Thousands (10,000s)', stepSize: 10000, startNum: 54200 },
+  { id: 'tth-6', unitSingular: 'ten thousand', unitPlural: 'Ten Thousands (10,000s)', stepSize: 10000, startNum: 66900 },
+  { id: 'tth-7', unitSingular: 'ten thousand', unitPlural: 'Ten Thousands (10,000s)', stepSize: 10000, startNum: 82350 },
 ];
 
-const fmt = (n: number) => n.toLocaleString('en-IN');
+const CARROT_ROUNDS: CarrotRound[] = ROUND_SPECS.map((spec, index) => {
+  const { id, unitSingular, unitPlural, stepSize, startNum, introNote } = spec;
+  const leftVal = Math.floor(startNum / stepSize) * stepSize;
+  const rightVal = leftVal + stepSize;
+  const midVal = leftVal + stepSize / 2;
+  const minorStep = stepSize / 10;
+  const leftDist = startNum - leftVal;
+  const rightDist = rightVal - startNum;
+  const correctSide: 'left' | 'right' = leftDist <= rightDist ? 'left' : 'right';
+  const correctTarget = correctSide === 'left' ? leftVal : rightVal;
+  const wrongTarget = correctSide === 'left' ? rightVal : leftVal;
+  const correctJumps = Math.min(leftDist, rightDist);
+  const wrongJumps = Math.max(leftDist, rightDist);
+  const totalCount = ROUND_SPECS.length;
+  const compareWord = startNum > midVal ? 'past' : 'before';
+
+  return {
+    id,
+    unitSingular,
+    unitPlural,
+    startNum,
+    badgeText: `Challenge ${index + 1} of ${totalCount} · Nearest ${unitPlural}`,
+    questionText: (
+      <>
+        Sezy is {introNote ? 'hungry ' : ''}at{' '}
+        <span className="text-blue-600 tabular-nums whitespace-nowrap">{fmt(startNum)}</span>! Its
+        food has been kept at its neighbouring {unitSingular}s{' '}
+        <span
+          className={`${
+            correctSide === 'left' ? 'text-emerald-700' : 'text-amber-700'
+          } tabular-nums whitespace-nowrap`}
+        >
+          {fmt(leftVal)}
+        </span>{' '}
+        and{' '}
+        <span
+          className={`${
+            correctSide === 'right' ? 'text-emerald-700' : 'text-amber-700'
+          } tabular-nums whitespace-nowrap`}
+        >
+          {fmt(rightVal)}
+        </span>
+        . Which {unitSingular} should Sezy go to for the least number of steps?
+      </>
+    ),
+    leftVal,
+    midVal,
+    rightVal,
+    minorStep,
+    correctSide,
+    correctTarget,
+    wrongTarget,
+    correctJumps,
+    wrongJumps,
+    hopWaypointsLeft: buildWaypoints(startNum, leftVal, minorStep === 1),
+    hopWaypointsRight: buildWaypoints(startNum, rightVal, minorStep === 1),
+    clueText: `${fmt(midVal)} is halfway between ${fmt(leftVal)} and ${fmt(rightVal)}. Since ${fmt(
+      startNum
+    )} is ${compareWord} ${fmt(midVal)}, it only needs ${fmt(correctJumps)} jumps to reach ${fmt(
+      correctTarget
+    )} (vs ${fmt(wrongJumps)} jumps to ${fmt(wrongTarget)}).`,
+    answerText: `${fmt(correctTarget)} is the nearest ${unitSingular} of ${fmt(
+      startNum
+    )}. It will need ${fmt(correctJumps)} jumps to reach ${fmt(correctTarget)}.`,
+  };
+});
 
 // Clean crisp SVG Carrot illustration at each neighbouring end
 const CarrotIcon: React.FC<{ size?: number; eaten?: boolean }> = ({
@@ -207,10 +229,11 @@ export const Page11: React.FC = () => {
   const [roundIdx, setRoundIdx] = useState<number>(0);
   const currentRound = CARROT_ROUNDS[roundIdx];
 
-  const [sezyPos, setSezyPos] = useState<number>(START_NUM);
+  const [sezyPos, setSezyPos] = useState<number>(CARROT_ROUNDS[0].startNum);
   const [status, setStatus] = useState<RoundStatus>('idle');
   const [pickedSide, setPickedSide] = useState<'left' | 'right' | null>(null);
   const [hopTrail, setHopTrail] = useState<Array<{ from: number; to: number; label: string }>>([]);
+  const [wonMap, setWonMap] = useState<Record<string, boolean>>({});
 
   // 3 sentence blanks: [0] = nearest target, [1] = jumps count, [2] = reach target (tap directly to reveal)
   const [revealedBlanks, setRevealedBlanks] = useState<[boolean, boolean, boolean]>([
@@ -223,6 +246,7 @@ export const Page11: React.FC = () => {
   const [showAnswer, setShowAnswer] = useState<boolean>(false);
 
   const hopTimersRef = useRef<number[]>([]);
+  const wonAtRef = useRef<number>(0);
 
   const clearHopTimers = useCallback(() => {
     hopTimersRef.current.forEach((id) => window.clearTimeout(id));
@@ -288,19 +312,19 @@ export const Page11: React.FC = () => {
 
   const handleResetRound = useCallback(() => {
     clearHopTimers();
-    setSezyPos(START_NUM);
+    setSezyPos(currentRound.startNum);
     setStatus('idle');
     setPickedSide(null);
     setHopTrail([]);
     setRevealedBlanks([false, false, false]);
     setShowClue(false);
     setShowAnswer(false);
-  }, [clearHopTimers]);
+  }, [clearHopTimers, currentRound.startNum]);
 
   const handleSelectRound = (idx: number) => {
     clearHopTimers();
     setRoundIdx(idx);
-    setSezyPos(START_NUM);
+    setSezyPos(CARROT_ROUNDS[idx].startNum);
     setStatus('idle');
     setPickedSide(null);
     setHopTrail([]);
@@ -315,7 +339,7 @@ export const Page11: React.FC = () => {
     clearHopTimers();
 
     setPickedSide(side);
-    setSezyPos(START_NUM);
+    setSezyPos(currentRound.startNum);
     setHopTrail([]);
     setStatus('jumping');
 
@@ -329,7 +353,9 @@ export const Page11: React.FC = () => {
 
         if (idx === waypoints.length - 1) {
           if (side === currentRound.correctSide) {
+            wonAtRef.current = Date.now();
             setStatus('won');
+            setWonMap((prev) => ({ ...prev, [currentRound.id]: true }));
             setRevealedBlanks([false, false, false]);
           } else {
             setStatus('wrong');
@@ -341,7 +367,7 @@ export const Page11: React.FC = () => {
   };
 
   // Tap any of the 3 '?' blank boxes to directly reveal its answer:
-  // "___ is the nearest ten/hundred/thousand of 2,346. It will need ___ jumps to reach ___."
+  // "___ is the nearest ten/hundred/thousand of X. It will need ___ jumps to reach ___."
   const expectedBlankValues: [number, number, number] = [
     currentRound.correctTarget,
     currentRound.correctJumps,
@@ -360,6 +386,7 @@ export const Page11: React.FC = () => {
   };
 
   const handleAdvanceRound = () => {
+    clearHopTimers();
     if (roundIdx < CARROT_ROUNDS.length - 1) {
       handleSelectRound(roundIdx + 1);
     } else {
@@ -370,7 +397,9 @@ export const Page11: React.FC = () => {
   const handleStageTap = () => {
     if (stage === 'intro') {
       setStage('play');
-    } else if (stage === 'play' && status === 'won') {
+    } else if (stage === 'play') {
+      if (Date.now() - wonAtRef.current < 800) return;
+      clearHopTimers();
       if (roundIdx < CARROT_ROUNDS.length - 1) {
         handleSelectRound(roundIdx + 1);
       } else {
@@ -382,13 +411,13 @@ export const Page11: React.FC = () => {
   };
 
   const handleStageBack = () => {
+    clearHopTimers();
     if (stage === 'complete') {
       setStage('play');
     } else if (stage === 'play') {
       if (roundIdx > 0) {
         handleSelectRound(roundIdx - 1);
       } else {
-        clearHopTimers();
         setStage('intro');
       }
     } else if (stage === 'intro') {
@@ -437,7 +466,10 @@ export const Page11: React.FC = () => {
             <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold text-slate-900 tracking-tight leading-tight mb-3 text-balance">
               Let&apos;s learn{' '}
               <span className="text-blue-600">
-                Nearest Tens (10s), Hundreds (100s), and Thousands (1,000s)
+                <span className="whitespace-nowrap">Nearest Tens (10s)</span>,{' '}
+                <span className="whitespace-nowrap">Hundreds (100s)</span>,{' '}
+                <span className="whitespace-nowrap">Thousands (1,000s)</span>, and{' '}
+                <span className="whitespace-nowrap">Ten Thousands (10,000s)</span>
               </span>
             </h1>
 
@@ -471,19 +503,50 @@ export const Page11: React.FC = () => {
               className="absolute top-0 left-0 flex flex-col justify-between px-6 py-3"
             >
               {/* TOP SKY HUD */}
-              <div className="flex items-start justify-between gap-4 shrink-0 z-30">
-                <div className="max-w-[680px]">
-                  <span className="text-xs font-bold text-blue-700">{currentRound.badgeText}</span>
-                  <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-snug mt-0.5">
-                    {currentRound.questionText}
-                  </h1>
+              <div className="flex flex-col gap-2 shrink-0 z-30">
+                {/* Compact 1..30 Quick Challenge Switcher */}
+                <div
+                  data-no-tap="true"
+                  className="flex flex-wrap items-center gap-1 cursor-default"
+                >
+                  {CARROT_ROUNDS.map((round, idx) => {
+                    const isActive = idx === roundIdx;
+                    const isSolved = !!wonMap[round.id];
+                    return (
+                      <button
+                        key={round.id}
+                        type="button"
+                        onClick={() => handleSelectRound(idx)}
+                        title={`Challenge ${idx + 1}: ${fmt(round.startNum)} (${round.unitPlural})`}
+                        className={`w-[22px] h-5 rounded-md text-[10px] font-bold transition-colors cursor-pointer border ${
+                          isActive
+                            ? 'bg-blue-600 border-blue-600 text-white'
+                            : isSolved
+                            ? 'bg-emerald-50 border-emerald-300 text-emerald-700 hover:bg-emerald-100'
+                            : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'
+                        }`}
+                      >
+                        {idx + 1}
+                      </button>
+                    );
+                  })}
                 </div>
 
-                {/* Top Right Floating Sky Controls: Clue + Answer + Reset */}
-                <div
-                  onClick={(e) => e.stopPropagation()}
-                  className="flex flex-col items-end gap-1.5 cursor-default shrink-0"
-                >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="max-w-[680px]">
+                    <span className="text-xs font-bold text-blue-700 whitespace-nowrap">
+                      {currentRound.badgeText}
+                    </span>
+                    <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-snug mt-0.5">
+                      {currentRound.questionText}
+                    </h1>
+                  </div>
+
+                  {/* Top Right Floating Sky Controls: Clue + Answer + Reset */}
+                  <div
+                    data-no-tap="true"
+                    className="flex flex-col items-end gap-1.5 cursor-default shrink-0"
+                  >
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
@@ -558,11 +621,11 @@ export const Page11: React.FC = () => {
                     )}
                   </AnimatePresence>
                 </div>
+                </div>
               </div>
 
               {/* CENTER NUMBER LINE & HUNGRY SEZY STAGE */}
               <div
-                onClick={(e) => e.stopPropagation()}
                 className="relative w-full h-[300px] shrink-0 rounded-3xl bg-white border border-slate-200 shadow-xs overflow-hidden cursor-default"
               >
                 <svg
@@ -577,6 +640,7 @@ export const Page11: React.FC = () => {
                     const x1 = numToX(hop.from);
                     const x2 = numToX(hop.to);
                     const midX = (x1 + x2) / 2;
+                    const badgeW = Math.max(28, hop.label.length * 7 + 12);
                     const isCorrectDir = pickedSide === currentRound.correctSide;
                     const arcColor = isCorrectDir ? '#059669' : '#E11D48';
                     return (
@@ -590,9 +654,9 @@ export const Page11: React.FC = () => {
                           strokeLinecap="round"
                         />
                         <rect
-                          x={midX - 15}
+                          x={midX - badgeW / 2}
                           y={LINE_Y - 40}
-                          width="30"
+                          width={badgeW}
                           height="18"
                           rx="9"
                           fill={arcColor}
@@ -660,47 +724,54 @@ export const Page11: React.FC = () => {
                     }
                   )}
 
-                  {/* Exact Tick & Pill Badge for 2,346 Placed Below Regular Tick Labels */}
-                  <g>
-                    <line
-                      x1={numToX(START_NUM)}
-                      y1={LINE_Y + 4}
-                      x2={numToX(START_NUM)}
-                      y2={LINE_Y + 60}
-                      stroke="#2563EB"
-                      strokeWidth="2.5"
-                      strokeDasharray="3 3"
-                    />
-                    <circle
-                      cx={numToX(START_NUM)}
-                      cy={LINE_Y + 4}
-                      r="5.5"
-                      fill="#2563EB"
-                      stroke="#FFFFFF"
-                      strokeWidth="2"
-                    />
-                    <rect
-                      x={numToX(START_NUM) - 32}
-                      y={LINE_Y + 58}
-                      width="64"
-                      height="24"
-                      rx="12"
-                      fill="#EFF6FF"
-                      stroke="#3B82F6"
-                      strokeWidth="1.5"
-                    />
-                    <text
-                      x={numToX(START_NUM)}
-                      y={LINE_Y + 74}
-                      textAnchor="middle"
-                      fontSize="13.5"
-                      fontWeight="800"
-                      fill="#1D4ED8"
-                      style={{ fontVariantNumeric: 'tabular-nums' }}
-                    >
-                      {fmt(START_NUM)}
-                    </text>
-                  </g>
+                  {/* Exact Tick & Pill Badge for Start Number Placed Below Regular Tick Labels */}
+                  {(() => {
+                    const startText = fmt(currentRound.startNum);
+                    const pillW = Math.max(54, startText.length * 10 + 18);
+                    const startX = numToX(currentRound.startNum);
+                    return (
+                      <g>
+                        <line
+                          x1={startX}
+                          y1={LINE_Y + 4}
+                          x2={startX}
+                          y2={LINE_Y + 60}
+                          stroke="#2563EB"
+                          strokeWidth="2.5"
+                          strokeDasharray="3 3"
+                        />
+                        <circle
+                          cx={startX}
+                          cy={LINE_Y + 4}
+                          r="5.5"
+                          fill="#2563EB"
+                          stroke="#FFFFFF"
+                          strokeWidth="2"
+                        />
+                        <rect
+                          x={startX - pillW / 2}
+                          y={LINE_Y + 58}
+                          width={pillW}
+                          height="24"
+                          rx="12"
+                          fill="#EFF6FF"
+                          stroke="#3B82F6"
+                          strokeWidth="1.5"
+                        />
+                        <text
+                          x={startX}
+                          y={LINE_Y + 74}
+                          textAnchor="middle"
+                          fontSize="13.5"
+                          fontWeight="800"
+                          fill="#1D4ED8"
+                          style={{ fontVariantNumeric: 'tabular-nums' }}
+                        >
+                          {startText}
+                        </text>
+                      </g>
+                    );
+                  })()}
                 </svg>
 
                 {/* LEFT CARROT TARGET BUTTON */}
@@ -768,12 +839,12 @@ export const Page11: React.FC = () => {
                     }`}
                   >
                     {status === 'won'
-                      ? `Yum! ${currentRound.correctJumps} jumps!`
+                      ? `Yum! ${fmt(currentRound.correctJumps)} jumps!`
                       : status === 'wrong'
-                      ? `Phew! ${currentRound.wrongJumps} jumps is further!`
+                      ? `Phew! ${fmt(currentRound.wrongJumps)} jumps is further!`
                       : status === 'jumping'
                       ? `${lastHopLabel} jumps...`
-                      : 'At 2,346'}
+                      : `At ${fmt(currentRound.startNum)}`}
                   </div>
 
                   <Mascot3D mood={sezyMood} width={SEZY_WIDTH} height={74} />
@@ -782,7 +853,6 @@ export const Page11: React.FC = () => {
 
               {/* BOTTOM DOCK: CARROT CHOICE -> FILL IN THE 3 NCERT BLANKS */}
               <div
-                onClick={(e) => e.stopPropagation()}
                 className="relative z-30 shrink-0 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 shadow-xs flex flex-wrap items-center justify-between gap-4 cursor-default min-h-[82px]"
               >
                 <AnimatePresence mode="wait">
@@ -800,19 +870,21 @@ export const Page11: React.FC = () => {
                             <XCircle size={20} className="text-rose-600 shrink-0 mt-0.5" />
                             <div>
                               <p className="text-sm sm:text-base font-bold text-rose-900 tabular-nums">
-                                {fmt(currentRound.wrongTarget)} took {currentRound.wrongJumps} jumps
-                                from 2,346!
+                                <span className="whitespace-nowrap">{fmt(currentRound.wrongTarget)}</span> took{' '}
+                                <span className="whitespace-nowrap">{fmt(currentRound.wrongJumps)} jumps</span> from{' '}
+                                <span className="whitespace-nowrap">{fmt(currentRound.startNum)}</span>!
                               </p>
                               <p className="text-xs font-medium text-rose-700 mt-0.5 tabular-nums">
-                                Try the carrot at {fmt(currentRound.correctTarget)} to reach food in
-                                fewer steps.
+                                Try the carrot at{' '}
+                                <span className="whitespace-nowrap">{fmt(currentRound.correctTarget)}</span> to reach food in fewer steps.
                               </p>
                             </div>
                           </div>
                         ) : (
                           <div>
                             <p className="text-sm font-bold text-slate-900">
-                              Which carrot is closer to 2,346?
+                              Which carrot is closer to{' '}
+                              <span className="whitespace-nowrap">{fmt(currentRound.startNum)}</span>?
                             </p>
                             <p className="text-xs font-medium text-slate-500 mt-0.5">
                               Tap a carrot on the number line or pick a neighbouring{' '}
@@ -874,7 +946,10 @@ export const Page11: React.FC = () => {
                         >
                           {revealedBlanks[0] ? fmt(expectedBlankValues[0]) : '?'}
                         </button>
-                        <span>is the nearest {currentRound.unitSingular} of 2,346. It will need</span>
+                        <span>
+                          is the nearest {currentRound.unitSingular} of{' '}
+                          <span className="whitespace-nowrap">{fmt(currentRound.startNum)}</span>. It will need
+                        </span>
 
                         {/* Blank 2 */}
                         <button
@@ -920,10 +995,8 @@ export const Page11: React.FC = () => {
                           className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-colors cursor-pointer shrink-0"
                         >
                           <span>
-                            {roundIdx === 0
-                              ? 'Next: Nearest Hundreds'
-                              : roundIdx === 1
-                              ? 'Next: Nearest Thousands'
+                            {roundIdx < CARROT_ROUNDS.length - 1
+                              ? `Next: ${CARROT_ROUNDS[roundIdx + 1].unitPlural}`
                               : 'Finish'}
                           </span>
                           <ArrowRight size={16} />
@@ -952,14 +1025,30 @@ export const Page11: React.FC = () => {
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-bold text-slate-900 tracking-tight leading-tight mb-3 text-balance">
-              Sezy found all <span className="text-emerald-600">3 Nearest Carrots</span>!
+              Sezy found all{' '}
+              <span className="text-emerald-600 whitespace-nowrap">
+                {CARROT_ROUNDS.length} Nearest Carrots
+              </span>
+              !
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-700 mb-8 max-w-md tabular-nums">
-              For <strong className="text-slate-900">2,346</strong>: Nearest Ten is{' '}
-              <strong className="text-blue-700">2,350</strong> (4 jumps), Nearest Hundred is{' '}
-              <strong className="text-blue-700">2,300</strong> (46 jumps), and Nearest Thousand is{' '}
-              <strong className="text-blue-700">2,000</strong> (346 jumps).
+            <p className="text-base sm:text-lg text-slate-700 mb-8 max-w-lg">
+              Great job finding the nearest{' '}
+              <span className="whitespace-nowrap font-semibold text-blue-700">Tens (10s)</span>,{' '}
+              <span className="whitespace-nowrap font-semibold text-blue-700">Hundreds (100s)</span>
+              ,{' '}
+              <span className="whitespace-nowrap font-semibold text-blue-700">
+                Thousands (1,000s)
+              </span>
+              , and{' '}
+              <span className="whitespace-nowrap font-semibold text-blue-700">
+                Ten Thousands (10,000s)
+              </span>{' '}
+              across all{' '}
+              <span className="whitespace-nowrap font-semibold text-slate-900">
+                {CARROT_ROUNDS.length} challenges
+              </span>
+              !
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3">
@@ -974,6 +1063,7 @@ export const Page11: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
+                  setWonMap({});
                   handleSelectRound(0);
                   setStage('intro');
                 }}

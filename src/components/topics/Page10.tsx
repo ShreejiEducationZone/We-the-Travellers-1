@@ -18,26 +18,146 @@ interface Challenge {
   validator: (digits: string[]) => boolean;
 }
 
+const bestOneSwap = (original: string, mode: 'min' | 'max'): number => {
+  const arr = original.split('');
+  let best = mode === 'min' ? Infinity : -Infinity;
+  for (let i = 0; i < arr.length; i++) {
+    for (let j = i + 1; j < arr.length; j++) {
+      const copy = [...arr];
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+      const n = parseInt(copy.join(''), 10);
+      best = mode === 'min' ? Math.min(best, n) : Math.max(best, n);
+    }
+  }
+  return best;
+};
+
 const CHALLENGES: Challenge[] = [
+  // 2-Digit (10s)
   {
-    id: 'a',
+    id: 't1',
     taskNum: 1,
-    original: '1478',
-    goalText: 'Interchange any two digits in 1,478 to make a number larger than 5,500.',
-    clue: 'To make a number larger than 5,500, the first digit must be 7 or 8.',
-    answerExplanation: 'Swap 1 and 7 to get 7,418 (or swap 1 and 8 to get 8,471).',
+    original: '37',
+    goalText: 'Swap two digits (only 1 time) of 37 to make a larger number.',
+    clue: 'Put the bigger digit (7) in the Tens place.',
+    answerExplanation: 'Swap 3 and 7 once to get 73.',
+    validator: (digits) => parseInt(digits.join(''), 10) > 37,
+  },
+  {
+    id: 't2',
+    taskNum: 2,
+    original: '82',
+    goalText: 'Swap two digits (only 1 time) of 82 to make a smaller number.',
+    clue: 'Put the smaller digit (2) in the Tens place.',
+    answerExplanation: 'Swap 8 and 2 once to get 28.',
+    validator: (digits) => parseInt(digits.join(''), 10) < 82,
+  },
+  {
+    id: 't3',
+    taskNum: 3,
+    original: '49',
+    goalText: 'Swap two digits (only 1 time) of 49 to make the largest possible number.',
+    clue: 'Move 9 to the Tens place.',
+    answerExplanation: 'Swap 4 and 9 once to get 94.',
+    validator: (digits) => parseInt(digits.join(''), 10) === bestOneSwap('49', 'max'),
+  },
+  // 3-Digit (100s)
+  {
+    id: 'h1',
+    taskNum: 4,
+    original: '385',
+    goalText: 'Swap two digits (only 1 time) of 385 to make the largest possible number.',
+    clue: 'Put the largest digit (8) in the Hundreds place.',
+    answerExplanation: 'Swap 3 and 8 once to get 835.',
+    validator: (digits) => parseInt(digits.join(''), 10) === bestOneSwap('385', 'max'),
+  },
+  {
+    id: 'h2',
+    taskNum: 5,
+    original: '619',
+    goalText: 'Swap two digits (only 1 time) of 619 to make the smallest possible number.',
+    clue: 'Put the smallest digit (1) in the Hundreds place.',
+    answerExplanation: 'Swap 6 and 1 once to get 169.',
+    validator: (digits) => parseInt(digits.join(''), 10) === bestOneSwap('619', 'min'),
+  },
+  {
+    id: 'h3',
+    taskNum: 6,
+    original: '472',
+    goalText: 'Swap two digits (only 1 time) of 472 to make a number between 700 and 750.',
+    clue: 'Put 7 in the Hundreds place so it becomes 742.',
+    answerExplanation: 'Swap 4 and 7 once to get 742.',
     validator: (digits) => {
       const num = parseInt(digits.join(''), 10);
-      return num > 5500;
+      return num >= 700 && num <= 750;
     },
   },
   {
+    id: 'h4',
+    taskNum: 7,
+    original: '528',
+    goalText: 'Swap two digits (only 1 time) of 528 to make the smallest possible number.',
+    clue: 'Move 2 to the Hundreds place.',
+    answerExplanation: 'Swap 5 and 2 once to get 258.',
+    validator: (digits) => parseInt(digits.join(''), 10) === bestOneSwap('528', 'min'),
+  },
+  // 4-Digit (1,000s)
+  {
+    id: 'a',
+    taskNum: 8,
+    original: '1478',
+    goalText: 'Swap two digits (only 1 time) of 1,478 to make a number larger than 5,500.',
+    clue: 'To make a number larger than 5,500, the first digit must be 7 or 8.',
+    answerExplanation: 'Swap 1 and 7 once to get 7,418 (or swap 1 and 8 to get 8,471).',
+    validator: (digits) => parseInt(digits.join(''), 10) > 5500,
+  },
+  {
+    id: 'th1',
+    taskNum: 9,
+    original: '5291',
+    goalText: 'Swap two digits (only 1 time) of 5,291 to make the smallest possible number.',
+    clue: 'Put the smallest digit (1) in the Thousands place.',
+    answerExplanation: 'Swap 5 and 1 once to get 1,295.',
+    validator: (digits) => parseInt(digits.join(''), 10) === bestOneSwap('5291', 'min'),
+  },
+  {
+    id: 'th2',
+    taskNum: 10,
+    original: '3649',
+    goalText: 'Swap two digits (only 1 time) of 3,649 to make the largest possible number.',
+    clue: 'Put the largest digit (9) in the Thousands place.',
+    answerExplanation: 'Swap 3 and 9 once to get 9,643.',
+    validator: (digits) => parseInt(digits.join(''), 10) === bestOneSwap('3649', 'max'),
+  },
+  {
+    id: 'th3',
+    taskNum: 11,
+    original: '4083',
+    goalText: 'Swap two digits (only 1 time) of 4,083 to make a number between 8,000 and 8,500.',
+    clue: 'Move 8 into the Thousands place at the front.',
+    answerExplanation: 'Swap 4 and 8 once to get 8,043.',
+    validator: (digits) => {
+      const num = parseInt(digits.join(''), 10);
+      return num >= 8000 && num <= 8500;
+    },
+  },
+  {
+    id: 'th4',
+    taskNum: 12,
+    original: '7319',
+    goalText: 'Swap two digits (only 1 time) of 7,319 to make the smallest possible number.',
+    clue: 'Put the smallest digit (1) in the Thousands place.',
+    answerExplanation: 'Swap 7 and 1 once to get 1,379.',
+    validator: (digits) => parseInt(digits.join(''), 10) === bestOneSwap('7319', 'min'),
+  },
+  // 5-Digit (10,000s / TTh)
+  {
     id: 'b1',
-    taskNum: 2,
+    taskNum: 13,
     original: '10593',
-    goalText: 'Interchange two digits of 10,593 to make a number between 11,000 and 15,000.',
-    clue: 'Look for a swap that puts 3 in the Thousands place (13,059).',
-    answerExplanation: 'Swapping 0 and 3 gives 13,059.',
+    goalText: 'Swap two digits (only 1 time) of 10,593 to make a number between 11,000 and 15,000.',
+    clue: 'Look for a swap that puts 3 in the Thousands place (13,590).',
+    answerExplanation: 'Swapping 0 and 3 once gives 13,590.',
     validator: (digits) => {
       const num = parseInt(digits.join(''), 10);
       return num >= 11000 && num <= 15000;
@@ -45,39 +165,69 @@ const CHALLENGES: Challenge[] = [
   },
   {
     id: 'b2',
-    taskNum: 3,
+    taskNum: 14,
     original: '10593',
-    goalText: 'Interchange two digits of 10,593 to make a number more than 35,000.',
-    clue: 'Put the largest available digit (5) in the Ten Thousands place.',
-    answerExplanation: 'Swapping 1 and 5 gives 50,193.',
-    validator: (digits) => {
-      const num = parseInt(digits.join(''), 10);
-      return num > 35000;
-    },
+    goalText: 'Swap two digits (only 1 time) of 10,593 to make a number more than 35,000.',
+    clue: 'Put 5 or 9 in the Ten Thousands place.',
+    answerExplanation: 'Swapping 1 and 5 once gives 50,193 (or swap 1 and 9 to get 90,513).',
+    validator: (digits) => parseInt(digits.join(''), 10) > 35000,
   },
   {
     id: 'c1',
-    taskNum: 4,
+    taskNum: 15,
     original: '48247',
-    goalText: 'Interchange two digits of 48,247 to make a number as small as possible.',
-    clue: 'Put the smallest available digit (2) in the Ten Thousands place at the front.',
-    answerExplanation: 'Swapping 4 and 2 gives 28,447.',
-    validator: (digits) => {
-      const num = parseInt(digits.join(''), 10);
-      return num === 28447;
-    },
+    goalText: 'Swap two digits (only 1 time) of 48,247 to make the smallest possible number.',
+    clue: 'Put the smallest digit (2) in the Ten Thousands place at the front.',
+    answerExplanation: 'Swapping 4 and 2 once gives 28,447.',
+    validator: (digits) => parseInt(digits.join(''), 10) === bestOneSwap('48247', 'min'),
   },
   {
     id: 'c2',
-    taskNum: 5,
+    taskNum: 16,
     original: '48247',
-    goalText: 'Interchange two digits of 48,247 to make a number as big as possible.',
-    clue: 'Put the largest available digit (8) in the Ten Thousands place at the front.',
-    answerExplanation: 'Swapping 4 and 8 gives 84,247.',
+    goalText: 'Swap two digits (only 1 time) of 48,247 to make the largest possible number.',
+    clue: 'Put the largest digit (8) in the Ten Thousands place at the front.',
+    answerExplanation: 'Swapping 4 and 8 once gives 84,247.',
+    validator: (digits) => parseInt(digits.join(''), 10) === bestOneSwap('48247', 'max'),
+  },
+  {
+    id: 'tth1',
+    taskNum: 17,
+    original: '63185',
+    goalText: 'Swap two digits (only 1 time) of 63,185 to make the smallest possible number.',
+    clue: 'Move the smallest digit (1) to the Ten Thousands place.',
+    answerExplanation: 'Swapping 6 and 1 once gives 13,685.',
+    validator: (digits) => parseInt(digits.join(''), 10) === bestOneSwap('63185', 'min'),
+  },
+  {
+    id: 'tth2',
+    taskNum: 18,
+    original: '35294',
+    goalText: 'Swap two digits (only 1 time) of 35,294 to make the largest possible number.',
+    clue: 'Move the largest digit (9) to the Ten Thousands place.',
+    answerExplanation: 'Swapping 3 and 9 once gives 95,234.',
+    validator: (digits) => parseInt(digits.join(''), 10) === bestOneSwap('35294', 'max'),
+  },
+  {
+    id: 'tth3',
+    taskNum: 19,
+    original: '20764',
+    goalText: 'Swap two digits (only 1 time) of 20,764 to make a number between 40,000 and 65,000.',
+    clue: 'Swap 2 with 4 or 6 at the Ten Thousands place.',
+    answerExplanation: 'Swapping 2 and 4 gives 40,762 (or 2 and 6 gives 60,724).',
     validator: (digits) => {
       const num = parseInt(digits.join(''), 10);
-      return num === 84247;
+      return num >= 40000 && num <= 65000;
     },
+  },
+  {
+    id: 'tth4',
+    taskNum: 20,
+    original: '59138',
+    goalText: 'Swap two digits (only 1 time) of 59,138 to make the smallest possible number.',
+    clue: 'Move the smallest digit (1) into the Ten Thousands place.',
+    answerExplanation: 'Swapping 5 and 1 once gives 19,538.',
+    validator: (digits) => parseInt(digits.join(''), 10) === bestOneSwap('59138', 'min'),
   },
 ];
 
@@ -87,10 +237,10 @@ const fmtNum = (str: string) => {
   return n.toLocaleString('en-IN');
 };
 
-const PLACE_LABELS_4 = ['Thousands', 'Hundreds', 'Tens', 'Ones'];
-const PLACE_LABELS_5 = ['Ten Thousands', 'Thousands', 'Hundreds', 'Tens', 'Ones'];
-const PLACE_CODES_4 = ['1,000s', '100s', '10s', '1s'];
-const PLACE_CODES_5 = ['10,000s', '1,000s', '100s', '10s', '1s'];
+const PLACE_LABELS_ALL = ['Ten Thousands', 'Thousands', 'Hundreds', 'Tens', 'Ones'];
+const PLACE_CODES_ALL = ['10,000s', '1,000s', '100s', '10s', '1s'];
+const getPlaceLabels = (len: number) => PLACE_LABELS_ALL.slice(5 - len);
+const getPlaceCodes = (len: number) => PLACE_CODES_ALL.slice(5 - len);
 const CARD_COLORS = [
   'bg-blue-50 border-blue-200 text-blue-900',
   'bg-emerald-50 border-emerald-200 text-emerald-900',
@@ -118,6 +268,7 @@ export const Page10: React.FC = () => {
   const activeChallenge = CHALLENGES[currentIndex];
 
   const [digits, setDigits] = useState<string[]>(activeChallenge.original.split(''));
+  const [swapCount, setSwapCount] = useState<number>(0);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [activeDrag, setActiveDrag] = useState<ActiveDrag | null>(null);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
@@ -140,6 +291,7 @@ export const Page10: React.FC = () => {
 
   useEffect(() => {
     setDigits(activeChallenge.original.split(''));
+    setSwapCount(0);
     setSelectedIndex(null);
     setActiveDrag(null);
     setHoverIndex(null);
@@ -161,10 +313,12 @@ export const Page10: React.FC = () => {
   }, [stage, markCompleted]);
 
   const isCurrentSolved = !!solvedMap[activeChallenge.id];
-  const isModified = digits.join('') !== activeChallenge.original;
+  const isModified = swapCount > 0;
+  const isLockedWrong = swapCount >= 1 && !isCurrentSolved;
 
   const handleResetTask = useCallback(() => {
     setDigits(activeChallenge.original.split(''));
+    setSwapCount(0);
     setSelectedIndex(null);
     setActiveDrag(null);
     setHoverIndex(null);
@@ -176,26 +330,26 @@ export const Page10: React.FC = () => {
     });
   }, [activeChallenge]);
 
-  // Swap any two digit positions and check if the challenge condition is met
+  // Swap any two digit positions (strictly 1 swap allowed!) and check condition
   const performSwap = useCallback(
     (fromIdx: number, toIdx: number) => {
-      if (fromIdx === toIdx || solvedMap[activeChallenge.id]) return;
+      if (fromIdx === toIdx || solvedMap[activeChallenge.id] || swapCount >= 1) return;
 
-      setDigits((prev) => {
-        const nextDigits = [...prev];
-        const temp = nextDigits[fromIdx];
-        nextDigits[fromIdx] = nextDigits[toIdx];
-        nextDigits[toIdx] = temp;
+      const nextDigits = [...digits];
+      const temp = nextDigits[fromIdx];
+      nextDigits[fromIdx] = nextDigits[toIdx];
+      nextDigits[toIdx] = temp;
 
-        if (activeChallenge.validator(nextDigits)) {
-          solvedAtRef.current = Date.now();
-          setSolvedMap((m) => ({ ...m, [activeChallenge.id]: true }));
-        }
-        return nextDigits;
-      });
+      setDigits(nextDigits);
+      setSwapCount(1);
       setSelectedIndex(null);
+
+      if (activeChallenge.validator(nextDigits)) {
+        solvedAtRef.current = Date.now();
+        setSolvedMap((m) => ({ ...m, [activeChallenge.id]: true }));
+      }
     },
-    [activeChallenge, solvedMap]
+    [activeChallenge, solvedMap, swapCount, digits]
   );
 
   // Find which digit card is underneath the pointer coordinates
@@ -232,7 +386,7 @@ export const Page10: React.FC = () => {
   );
 
   const handleCardPointerDown = (e: React.PointerEvent<HTMLButtonElement>, idx: number) => {
-    if (isCurrentSolved) return;
+    if (isCurrentSolved || isLockedWrong) return;
     e.preventDefault();
     setActiveDrag({
       sourceIndex: idx,
@@ -310,7 +464,7 @@ export const Page10: React.FC = () => {
     () => {
       if (stage === 'intro') {
         setStage('play');
-      } else if (stage === 'play' && isCurrentSolved) {
+      } else if (stage === 'play') {
         // Prevent accidental immediate advance right after releasing a drag/tap swap
         if (Date.now() - solvedAtRef.current < 800) return;
         if (currentIndex < CHALLENGES.length - 1) {
@@ -384,10 +538,26 @@ export const Page10: React.FC = () => {
               className="w-full flex flex-col items-center gap-6"
             >
               {/* TOP CLUE & ANSWER CONTROLS */}
-              <div className="w-full flex items-center justify-between">
-                <span className="text-xs font-semibold text-blue-700">
-                  Task {activeChallenge.taskNum} of {CHALLENGES.length}
-                </span>
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full flex flex-wrap items-center justify-between gap-2"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-semibold text-blue-700 whitespace-nowrap">
+                    Task {activeChallenge.taskNum} of {CHALLENGES.length}
+                  </span>
+                  <span
+                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${
+                      isCurrentSolved
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                        : swapCount >= 1
+                        ? 'bg-rose-50 border-rose-200 text-rose-700'
+                        : 'bg-blue-50 border-blue-200 text-blue-700'
+                    }`}
+                  >
+                    Swaps: {swapCount} / 1
+                  </span>
+                </div>
 
                 <div className="flex items-center gap-2">
                   <button
@@ -435,6 +605,34 @@ export const Page10: React.FC = () => {
                 </div>
               </div>
 
+              {/* QUICK TASK SWITCHER (1..20) */}
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full flex flex-wrap items-center justify-center gap-1"
+              >
+                {CHALLENGES.map((ch, idx) => {
+                  const done = !!solvedMap[ch.id];
+                  const active = idx === currentIndex;
+                  return (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      onClick={() => setCurrentIndex(idx)}
+                      className={`w-6 h-6 rounded-lg text-[11px] font-bold transition-colors cursor-pointer border ${
+                        active
+                          ? 'bg-blue-600 border-blue-600 text-white shadow-xs'
+                          : done
+                          ? 'bg-emerald-50 border-emerald-300 text-emerald-700 hover:bg-emerald-100'
+                          : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'
+                      }`}
+                      title={`Task ${ch.taskNum}: ${ch.original}`}
+                    >
+                      {ch.taskNum}
+                    </button>
+                  );
+                })}
+              </div>
+
               {/* Clue / Answer Banners */}
               <AnimatePresence mode="wait">
                 {showClue && (
@@ -479,13 +677,13 @@ export const Page10: React.FC = () => {
                       activeDrag?.hasMoved &&
                       hoverIndex === idx &&
                       activeDrag.sourceIndex !== idx;
-                    const placeLabels = digits.length === 5 ? PLACE_LABELS_5 : PLACE_LABELS_4;
-                    const placeCodes = digits.length === 5 ? PLACE_CODES_5 : PLACE_CODES_4;
+                    const placeLabels = getPlaceLabels(digits.length);
+                    const placeCodes = getPlaceCodes(digits.length);
                     const colorStyle = CARD_COLORS[idx % CARD_COLORS.length];
 
                     return (
                       <div key={idx} className="flex flex-col items-center">
-                        <span className="text-[11px] font-semibold text-slate-500 mb-1">
+                        <span className="text-[11px] font-semibold text-slate-500 mb-1 whitespace-nowrap">
                           {placeCodes[idx]}
                         </span>
                         <button
@@ -493,7 +691,7 @@ export const Page10: React.FC = () => {
                             cardRefs.current[idx] = el;
                           }}
                           type="button"
-                          disabled={isCurrentSolved}
+                          disabled={isCurrentSolved || isLockedWrong}
                           onPointerDown={(e) => handleCardPointerDown(e, idx)}
                           style={{ touchAction: 'none' }}
                           className={`w-16 h-20 sm:w-20 sm:h-24 rounded-2xl border-2 border-b-4 flex items-center justify-center text-3xl sm:text-4xl font-bold tabular-nums transition-colors ${
@@ -524,16 +722,23 @@ export const Page10: React.FC = () => {
                   </span>
                 </div>
 
-                {isModified && !isCurrentSolved && (
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
-                    <span>Not quite yet! Try swapping again or</span>
+                {(isLockedWrong || (isModified && !isCurrentSolved)) && (
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs font-semibold text-center"
+                  >
+                    <span>
+                      You swapped <span className="whitespace-nowrap font-bold">1 time</span> to get{' '}
+                      <span className="whitespace-nowrap font-bold">{fmtNum(digits.join(''))}</span> — that doesn&apos;t meet the goal! Only{' '}
+                      <span className="whitespace-nowrap font-bold">1 swap</span> is allowed.
+                    </span>
                     <button
                       type="button"
                       onClick={handleResetTask}
-                      className="inline-flex items-center gap-1 text-blue-600 hover:underline font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-rose-300 text-rose-700 hover:bg-rose-100 font-bold cursor-pointer whitespace-nowrap"
                     >
                       <RotateCcw size={12} />
-                      <span>Reset</span>
+                      <span>Reset &amp; Try Again</span>
                     </button>
                   </div>
                 )}
@@ -600,7 +805,7 @@ export const Page10: React.FC = () => {
               </h2>
 
               <p className="text-base sm:text-lg text-slate-700 mb-8 max-w-md">
-                You successfully completed all 5 NCERT digit-interchanging tasks!
+                You successfully completed all <span className="whitespace-nowrap">20 digit-interchanging</span> tasks (<span className="whitespace-nowrap">10s to 10,000s</span>)!
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-3">
@@ -610,6 +815,7 @@ export const Page10: React.FC = () => {
                     setStage('intro');
                     setCurrentIndex(0);
                     setSolvedMap({});
+                    setSwapCount(0);
                   }}
                   className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-sky-200 hover:border-sky-300 font-medium text-sm transition-colors cursor-pointer"
                 >

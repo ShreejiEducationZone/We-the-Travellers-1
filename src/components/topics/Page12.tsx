@@ -518,7 +518,11 @@ export const Page12: React.FC = () => {
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-bold text-slate-900 tracking-tight leading-tight mb-3 text-balance">
-              Practice <span className="text-blue-600">Nearest 10s, 100s &amp; 1,000s</span>
+              Practice{' '}
+              <span className="text-blue-600">
+                <span className="whitespace-nowrap">Nearest 10s</span>,{' '}
+                <span className="whitespace-nowrap">100s &amp; 1,000s</span>
+              </span>
             </h1>
 
             <p className="text-base sm:text-lg text-slate-600 max-w-xl mb-7">
@@ -1066,7 +1070,7 @@ export const Page12: React.FC = () => {
             </div>
 
             <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-tight mb-2">
-              All <span className="text-emerald-600">12 Questions</span> Completed!
+              All <span className="text-emerald-600 whitespace-nowrap">12 Questions</span> Completed!
             </h1>
 
             <p className="text-sm sm:text-base text-slate-600 mb-5">

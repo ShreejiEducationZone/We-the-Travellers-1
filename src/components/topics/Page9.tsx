@@ -63,23 +63,90 @@ const PLACE_COLUMNS: PlaceColumn[] = [
   },
 ];
 
-const NUMBER_LINE_TICKS = [
-  { index: 0, value: 5000, given: true },
-  { index: 1, value: 10000, given: true },
-  { index: 2, value: 15000, given: false },
-  { index: 3, value: 20000, given: false },
-  { index: 4, value: 25000, given: false },
-  { index: 5, value: 30000, given: false },
-  { index: 6, value: 35000, given: false },
-  { index: 7, value: 40000, given: false },
-  { index: 8, value: 45000, given: false },
-  { index: 9, value: 50000, given: true },
-] as const;
+interface NumberLineSpec {
+  id: number;
+  title: string;
+  values: number[];
+  givenIndices: number[];
+  compareA: { value: number; note: string };
+  compareB: { value: number; note: string };
+  takeaway: (fmtFn: (n: number) => string) => React.ReactNode;
+}
 
-const BLANK_INDICES = [2, 3, 4, 5, 6, 7, 8];
+const NUMBER_LINES: NumberLineSpec[] = [
+  {
+    id: 1,
+    title: 'Line 1 · Compare 9,990 & 49,014',
+    values: [5000, 10000, 15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000],
+    givenIndices: [0, 1, 9], // 5,000 | 10,000 | ? ... ? | 50,000
+    compareA: { value: 9990, note: 'just before 10,000' },
+    compareB: { value: 49014, note: 'near 50,000' },
+    takeaway: (fmtFn) => (
+      <>
+        Look at the line: <span className="text-rose-700 whitespace-nowrap">{fmtFn(9990)}</span> sits just
+        before <span className="whitespace-nowrap">10,000</span>, while{' '}
+        <span className="text-blue-700 whitespace-nowrap">{fmtFn(49014)}</span> sits way on the right near{' '}
+        <span className="whitespace-nowrap">50,000</span>!
+      </>
+    ),
+  },
+  {
+    id: 2,
+    title: 'Line 2 · Missing Middle Numbers (+5,000)',
+    values: [15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000, 55000, 60000],
+    givenIndices: [0, 2, 5, 8, 9], // 15k | ? | 25k | ? | ? | 40k | ? | ? | 55k | 60k
+    compareA: { value: 19800, note: 'just before 20,000' },
+    compareB: { value: 54900, note: 'just before 55,000' },
+    takeaway: (fmtFn) => (
+      <>
+        Every step adds <span className="whitespace-nowrap">5,000</span>!{' '}
+        <span className="text-rose-700 whitespace-nowrap">{fmtFn(19800)}</span> sits just before{' '}
+        <span className="whitespace-nowrap">20,000</span>, while{' '}
+        <span className="text-blue-700 whitespace-nowrap">{fmtFn(54900)}</span> sits near{' '}
+        <span className="whitespace-nowrap">55,000</span>!
+      </>
+    ),
+  },
+  {
+    id: 3,
+    title: 'Line 3 · Fill the Last Numbers (+1,000)',
+    values: [21000, 22000, 23000, 24000, 25000, 26000, 27000, 28000, 29000, 30000],
+    givenIndices: [0, 1, 2], // 21k | 22k | 23k | ? | ? | ? | ? | ? | ? | ?
+    compareA: { value: 23500, note: 'halfway between 23,000 and 24,000' },
+    compareB: { value: 29400, note: 'between 29,000 and 30,000' },
+    takeaway: (fmtFn) => (
+      <>
+        Counting forward by <span className="whitespace-nowrap">1,000</span>:{' '}
+        <span className="text-rose-700 whitespace-nowrap">{fmtFn(23500)}</span> is right between{' '}
+        <span className="whitespace-nowrap">23,000</span> and{' '}
+        <span className="whitespace-nowrap">24,000</span>, while{' '}
+        <span className="text-blue-700 whitespace-nowrap">{fmtFn(29400)}</span> is near{' '}
+        <span className="whitespace-nowrap">30,000</span>!
+      </>
+    ),
+  },
+  {
+    id: 4,
+    title: 'Line 4 · Start, Middle & End Blanks (+2,000)',
+    values: [42000, 44000, 46000, 48000, 50000, 52000, 54000, 56000, 58000, 60000],
+    givenIndices: [1, 4, 7], // ? | 44k | ? | ? | 50k | ? | ? | 56k | ? | ?
+    compareA: { value: 43100, note: 'between 42,000 and 44,000' },
+    compareB: { value: 58750, note: 'between 58,000 and 60,000' },
+    takeaway: (fmtFn) => (
+      <>
+        Adding <span className="whitespace-nowrap">2,000</span> each step:{' '}
+        <span className="text-rose-700 whitespace-nowrap">{fmtFn(43100)}</span> lies between{' '}
+        <span className="whitespace-nowrap">42,000</span> and{' '}
+        <span className="whitespace-nowrap">44,000</span>, while{' '}
+        <span className="text-blue-700 whitespace-nowrap">{fmtFn(58750)}</span> lies near{' '}
+        <span className="whitespace-nowrap">60,000</span>!
+      </>
+    ),
+  },
+];
 
-const valueToPercent = (val: number) =>
-  Math.max(0, Math.min(100, ((val - 5000) / 45000) * 100));
+const valueToPercent = (val: number, minVal: number, maxVal: number) =>
+  Math.max(0, Math.min(100, ((val - minVal) / (maxVal - minVal)) * 100));
 
 const fmt = (n: number) => n.toLocaleString('en-IN');
 
@@ -90,7 +157,16 @@ export const Page9: React.FC = () => {
   const [stage, setStage] = useState<Stage>('question');
   const [choice, setChoice] = useState<'right' | 'wrong' | null>(null);
   const [activePlace, setActivePlace] = useState<PlaceKey>('TTh');
+  const [nlIdx, setNlIdx] = useState<number>(0);
   const [revealedBoxes, setRevealedBoxes] = useState<Record<number, boolean>>({});
+
+  const currentLine = NUMBER_LINES[nlIdx];
+  const givenSet = new Set(currentLine.givenIndices);
+  const blankIndices = currentLine.values
+    .map((_, idx) => idx)
+    .filter((idx) => !givenSet.has(idx));
+  const minLineVal = currentLine.values[0];
+  const maxLineVal = currentLine.values[currentLine.values.length - 1];
 
   useEffect(() => {
     setMascotVisible(false);
@@ -104,20 +180,25 @@ export const Page9: React.FC = () => {
   useEffect(() => {
     if (revealAnswers && stage === 'numberline') {
       const all: Record<number, boolean> = {};
-      BLANK_INDICES.forEach((i) => {
+      blankIndices.forEach((i) => {
         all[i] = true;
       });
       setRevealedBoxes(all);
     }
-  }, [revealAnswers, stage]);
+  }, [revealAnswers, stage, nlIdx]);
 
-  const allBoxesRevealed = BLANK_INDICES.every((idx) => revealedBoxes[idx]);
+  const allBoxesRevealed = blankIndices.every((idx) => revealedBoxes[idx]);
 
   useEffect(() => {
-    if (stage === 'numberline' && allBoxesRevealed) {
+    if (stage === 'numberline' && nlIdx === NUMBER_LINES.length - 1 && allBoxesRevealed) {
       markCompleted('page-9');
     }
-  }, [stage, allBoxesRevealed, markCompleted]);
+  }, [stage, nlIdx, allBoxesRevealed, markCompleted]);
+
+  const selectNumberLine = (targetIdx: number) => {
+    setNlIdx(targetIdx);
+    setRevealedBoxes({});
+  };
 
   const handleCanvasTap = () => {
     if (stage === 'question' && choice !== null) {
@@ -125,15 +206,24 @@ export const Page9: React.FC = () => {
     } else if (stage === 'reason') {
       setStage('chart');
     } else if (stage === 'chart') {
+      selectNumberLine(0);
       setStage('numberline');
     } else if (stage === 'numberline' && allBoxesRevealed) {
-      nextTopic();
+      if (nlIdx < NUMBER_LINES.length - 1) {
+        selectNumberLine(nlIdx + 1);
+      } else {
+        nextTopic();
+      }
     }
   };
 
   const handleCanvasBack = () => {
     if (stage === 'numberline') {
-      setStage('chart');
+      if (nlIdx > 0) {
+        selectNumberLine(nlIdx - 1);
+      } else {
+        setStage('chart');
+      }
     } else if (stage === 'chart') {
       setStage('reason');
     } else if (stage === 'reason') {
@@ -182,9 +272,9 @@ export const Page9: React.FC = () => {
 
               <h1 className="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-snug max-w-2xl mb-4 text-balance">
                 Tony said{' '}
-                <span className="text-rose-600 tabular-nums">9,990</span> is greater
-                than <span className="text-blue-600 tabular-nums">49,014</span>{' '}
-                because <span className="tabular-nums">9 &gt; 4</span>.
+                <span className="text-rose-600 tabular-nums whitespace-nowrap">9,990</span> is greater
+                than <span className="text-blue-600 tabular-nums whitespace-nowrap">49,014</span>{' '}
+                because <span className="tabular-nums whitespace-nowrap">9 &gt; 4</span>.
               </h1>
 
               <p className="text-lg sm:text-xl font-medium text-slate-600 mb-8">
@@ -290,7 +380,7 @@ export const Page9: React.FC = () => {
                     9,990
                   </p>
                   <p className="text-sm font-medium text-slate-600">
-                    Only <strong className="text-slate-900">4 digits</strong> (up to Thousands)
+                    Only <strong className="text-slate-900 whitespace-nowrap">4 digits</strong> (up to Thousands)
                   </p>
                 </div>
 
@@ -299,7 +389,7 @@ export const Page9: React.FC = () => {
                     49,014
                   </p>
                   <p className="text-sm font-medium text-slate-600">
-                    Has <strong className="text-slate-900">5 digits</strong> (up to Ten Thousands)
+                    Has <strong className="text-slate-900 whitespace-nowrap">5 digits</strong> (up to <span className="whitespace-nowrap">Ten Thousands</span>)
                   </p>
                 </div>
               </div>
@@ -475,18 +565,36 @@ export const Page9: React.FC = () => {
           {/* ================= STEP 4: TAP-TO-REVEAL NUMBER LINE ================= */}
           {stage === 'numberline' && (
             <motion.div
-              key="stage-numberline"
+              key={`stage-numberline-${currentLine.id}`}
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.24, ease: 'easeOut' }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full flex flex-col items-center gap-6"
+              className="w-full flex flex-col items-center gap-5"
             >
               <div className="text-center max-w-2xl">
-                <p className="text-sm font-semibold text-blue-600 mb-2">
-                  Number Line
-                </p>
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex flex-wrap items-center justify-center gap-1.5 mb-2.5"
+                >
+                  <span className="text-xs sm:text-sm font-semibold text-blue-600 mr-1">
+                    {currentLine.title}
+                  </span>
+                  {NUMBER_LINES.map((nl, idx) => (
+                    <button
+                      key={nl.id}
+                      type="button"
+                      onClick={() => selectNumberLine(idx)}
+                      className={`px-2.5 py-0.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
+                        idx === nlIdx
+                          ? 'bg-blue-600 border-blue-600 text-white'
+                          : 'bg-white hover:bg-blue-50 border-slate-200 text-slate-600'
+                      }`}
+                    >
+                      Line {nl.id}
+                    </button>
+                  ))}
+                </div>
                 <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-snug text-balance">
                   Use the number line below to find the position of the numbers. Fill in the
                   blanks.
@@ -496,8 +604,11 @@ export const Page9: React.FC = () => {
                 </p>
               </div>
 
-              {/* EXACT NCERT NUMBER LINE (5,000 -> 50,000) */}
-              <div className="w-full bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 shadow-xs overflow-x-auto">
+              {/* INTERACTIVE NUMBER LINE */}
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 shadow-xs overflow-x-auto cursor-default"
+              >
                 <div className="min-w-[680px] pt-10 pb-2 px-4">
                   {/* Horizontal Amber Number Line with 10 Vertical Ticks */}
                   <div className="relative h-10 flex items-center">
@@ -508,29 +619,31 @@ export const Page9: React.FC = () => {
                     <div className="absolute -right-2 top-1/2 -translate-y-1/2 w-0 h-0 border-y-[6px] border-y-transparent border-l-[9px] border-l-amber-600/85" />
 
                     {/* 10 Vertical Tick Marks */}
-                    {NUMBER_LINE_TICKS.map((tick) => {
-                      const pct = (tick.index / 9) * 100;
+                    {currentLine.values.map((_, tickIdx) => {
+                      const pct = (tickIdx / (currentLine.values.length - 1)) * 100;
                       return (
                         <div
-                          key={tick.index}
+                          key={tickIdx}
                           style={{ left: `${pct}%` }}
                           className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-[3px] h-7 bg-amber-600/85 rounded-full"
                         />
                       );
                     })}
 
-                    {/* Reveal Positions of 9,990 & 49,014 once all blanks are tapped */}
+                    {/* Reveal Positions of Comparison Pins once all blanks are tapped */}
                     {allBoxesRevealed && (
                       <>
                         <motion.div
                           initial={{ opacity: 0, y: -6 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ duration: 0.25 }}
-                          style={{ left: `${valueToPercent(9990)}%` }}
+                          style={{
+                            left: `${valueToPercent(currentLine.compareA.value, minLineVal, maxLineVal)}%`,
+                          }}
                           className="absolute -top-10 -translate-x-1/2 flex flex-col items-center pointer-events-none"
                         >
                           <span className="px-2 py-0.5 rounded-md bg-rose-600 text-white text-xs font-bold tabular-nums whitespace-nowrap">
-                            9,990
+                            {fmt(currentLine.compareA.value)}
                           </span>
                           <div className="w-0.5 h-3.5 bg-rose-600" />
                           <div className="w-2.5 h-2.5 rounded-full bg-rose-600 border-2 border-white -mt-0.5" />
@@ -540,11 +653,13 @@ export const Page9: React.FC = () => {
                           initial={{ opacity: 0, y: -6 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ duration: 0.25, delay: 0.1 }}
-                          style={{ left: `${valueToPercent(49014)}%` }}
+                          style={{
+                            left: `${valueToPercent(currentLine.compareB.value, minLineVal, maxLineVal)}%`,
+                          }}
                           className="absolute -top-10 -translate-x-1/2 flex flex-col items-center pointer-events-none"
                         >
                           <span className="px-2 py-0.5 rounded-md bg-blue-600 text-white text-xs font-bold tabular-nums whitespace-nowrap">
-                            49,014
+                            {fmt(currentLine.compareB.value)}
                           </span>
                           <div className="w-0.5 h-3.5 bg-blue-600" />
                           <div className="w-2.5 h-2.5 rounded-full bg-blue-600 border-2 border-white -mt-0.5" />
@@ -555,31 +670,30 @@ export const Page9: React.FC = () => {
 
                   {/* 10 Dashed Boxes Directly Under Each Tick (Tap Blank Box to Reveal) */}
                   <div className="relative h-12 mt-2">
-                    {NUMBER_LINE_TICKS.map((tick) => {
-                      const pct = (tick.index / 9) * 100;
-                      const isRevealed = tick.given || !!revealedBoxes[tick.index];
+                    {currentLine.values.map((val, tickIdx) => {
+                      const pct = (tickIdx / (currentLine.values.length - 1)) * 100;
+                      const isGiven = givenSet.has(tickIdx);
+                      const isRevealed = isGiven || !!revealedBoxes[tickIdx];
 
-                      if (tick.given) {
+                      if (isGiven) {
                         return (
                           <div
-                            key={tick.index}
+                            key={tickIdx}
                             style={{ left: `${pct}%` }}
                             className="absolute top-0 -translate-x-1/2 w-[62px] h-10 rounded-lg border-2 border-dashed border-amber-500/80 bg-amber-50/40 flex items-center justify-center text-xs sm:text-sm font-bold text-slate-900 tabular-nums"
                           >
-                            {fmt(tick.value)}
+                            {fmt(val)}
                           </div>
                         );
                       }
 
                       return (
                         <button
-                          key={tick.index}
+                          key={tickIdx}
                           type="button"
-                          onClick={() => handleRevealBox(tick.index)}
+                          onClick={() => handleRevealBox(tickIdx)}
                           aria-label={
-                            isRevealed
-                              ? fmt(tick.value)
-                              : 'Tap box to reveal answer'
+                            isRevealed ? fmt(val) : 'Tap box to reveal answer'
                           }
                           className={`absolute top-0 -translate-x-1/2 w-[62px] h-10 rounded-lg border-2 flex items-center justify-center text-xs sm:text-sm font-bold tabular-nums transition-colors ${
                             isRevealed
@@ -594,7 +708,7 @@ export const Page9: React.FC = () => {
                               animate={{ opacity: 1, y: 0 }}
                               transition={{ duration: 0.16 }}
                             >
-                              {fmt(tick.value)}
+                              {fmt(val)}
                             </motion.span>
                           ) : (
                             <span className="text-xs font-semibold text-slate-400">?</span>
@@ -612,23 +726,32 @@ export const Page9: React.FC = () => {
                   <motion.div
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="w-full rounded-2xl bg-emerald-50 border border-emerald-200 p-4 flex flex-wrap items-center justify-between gap-3 text-center sm:text-left"
+                    onClick={(e) => e.stopPropagation()}
+                    className="w-full rounded-2xl bg-emerald-50 border border-emerald-200 p-4 flex flex-wrap items-center justify-between gap-3 text-center sm:text-left cursor-default"
                   >
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2.5 flex-1 min-w-[240px]">
                       <CheckCircle2 size={20} className="text-emerald-600 shrink-0" />
                       <p className="text-sm sm:text-base font-bold text-emerald-950 tabular-nums">
-                        Look at the line: <span className="text-rose-700">9,990</span> sits just
-                        before 10,000, while <span className="text-blue-700">49,014</span> sits way
-                        on the right near 50,000!
+                        {currentLine.takeaway(fmt)}
                       </p>
                     </div>
 
                     <button
                       type="button"
-                      onClick={nextTopic}
+                      onClick={() => {
+                        if (nlIdx < NUMBER_LINES.length - 1) {
+                          selectNumberLine(nlIdx + 1);
+                        } else {
+                          nextTopic();
+                        }
+                      }}
                       className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-colors cursor-pointer shrink-0 mx-auto sm:mx-0"
                     >
-                      <span>Next: Digit Swap</span>
+                      <span>
+                        {nlIdx < NUMBER_LINES.length - 1
+                          ? `Next: Line ${nlIdx + 2}`
+                          : 'Next: Digit Swap'}
+                      </span>
                       <ArrowRight size={16} />
                     </button>
                   </motion.div>

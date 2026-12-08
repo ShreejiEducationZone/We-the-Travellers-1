@@ -500,8 +500,8 @@ export const Page3: React.FC = () => {
                   Adding by 1,000 · Build the Staircase
                 </p>
                 <h1 className="text-3xl font-bold text-gray-900 tracking-tight leading-tight">
-                  Let us start with <span className="text-blue-600 tabular-nums">1,000</span>. Help Sezy climb to{' '}
-                  <span className="text-blue-600 tabular-nums">9,000</span>
+                  Let us start with <span className="text-blue-600 tabular-nums whitespace-nowrap">1,000</span>. Help Sezy climb to{' '}
+                  <span className="text-blue-600 tabular-nums whitespace-nowrap">9,000</span>
                 </h1>
                 <p className="text-sm text-gray-600 mt-1">
                   Place the missing bricks in order by adding 1,000 each step. If a brick is in the wrong spot, the stair will break!
@@ -835,7 +835,7 @@ export const Page3: React.FC = () => {
             <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold text-gray-900 tracking-tight leading-tight mb-8 text-balance">
               {giftOpened ? (
                 <>
-                  Your reward is <span className="text-blue-600">Ten Thousand</span>!
+                  Your reward is <span className="text-blue-600 whitespace-nowrap">Ten Thousand</span>!
                 </>
               ) : (
                 <>
@@ -859,7 +859,7 @@ export const Page3: React.FC = () => {
                     <span className="text-xs sm:text-sm font-medium text-gray-500 tabular-nums mb-1">
                       9,000 + 1,000
                     </span>
-                    <span className="text-3xl sm:text-5xl font-extrabold text-blue-600 tracking-tight">
+                    <span className="text-3xl sm:text-5xl font-extrabold text-blue-600 tracking-tight whitespace-nowrap">
                       Ten Thousand
                     </span>
                   </motion.div>
@@ -944,7 +944,7 @@ export const Page3: React.FC = () => {
                 className="flex flex-col items-center gap-4"
               >
                 <p className="text-sm sm:text-base text-gray-600 max-w-md">
-                  When we add 1,000 to 9,000, we get <strong className="text-gray-900">Ten Thousand</strong>!
+                  When we add <span className="whitespace-nowrap tabular-nums">1,000</span> to <span className="whitespace-nowrap tabular-nums">9,000</span>, we get <strong className="text-gray-900 whitespace-nowrap">Ten Thousand</strong>!
                 </p>
                 <button
                   type="button"
@@ -977,7 +977,7 @@ export const Page3: React.FC = () => {
               Your Turn · Use 1 and 0
             </p>
             <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold text-gray-900 tracking-tight leading-tight mb-7 text-balance">
-              Can you write <span className="text-blue-600">Ten Thousand</span> in numbers?
+              Can you write <span className="text-blue-600 whitespace-nowrap">Ten Thousand</span> in numbers?
             </h1>
 
             {/* Number Entry Box */}
@@ -1096,7 +1096,7 @@ export const Page3: React.FC = () => {
                           <span>Great! You are a genius!</span>
                         </div>
                         <p className="text-sm sm:text-base text-gray-600 mt-1">
-                          Ten Thousand is written as <strong className="text-gray-900 tabular-nums">10,000</strong>.
+                          <span className="whitespace-nowrap">Ten Thousand</span> is written as <strong className="text-gray-900 tabular-nums whitespace-nowrap">10,000</strong>.
                         </p>
                       </div>
                     </div>

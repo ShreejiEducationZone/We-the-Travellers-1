@@ -13,6 +13,7 @@ import { useAppContext } from '../../context/AppContext';
 import { useDoubleTapHandler } from '../../hooks/useTapNavigation';
 import { Mascot3D } from '../mascot/Mascot3D';
 import { MascotMood } from '../mascot/mascotTypes';
+import { CommaPlacementBox } from '../ui/CommaPlacementBox';
 
 type Page5Stage = 'intro' | 'play' | 'mcq' | 'comma' | 'complete';
 type PlaceKey = 'tth' | 'th' | 'h' | 't' | 'o';
@@ -206,48 +207,52 @@ const PLACE_BY_KEY: Record<PlaceKey, TokenPlaceMeta> = {
 interface TokenGameLevel {
   target: number;
   wordName: string;
-  availableKeys: PlaceKey[];
   targetCounts: Record<PlaceKey, number>;
 }
 
-// Exact 6 numbers and exact token types from the NCERT Class 5 "Beyond 10,000" PDF table
+const buildGameLevel = (target: number): TokenGameLevel => ({
+  target,
+  wordName: numberToWords(target),
+  targetCounts: {
+    tth: Math.floor(target / 10000),
+    th: Math.floor((target % 10000) / 1000),
+    h: Math.floor((target % 1000) / 100),
+    t: Math.floor((target % 100) / 10),
+    o: target % 10,
+  },
+});
+
+// 25 progressive levels covering Ones (O), Tens (T), Hundreds (H), Thousands (Th), and Ten Thousands (TTh)
 const GAME_LEVELS: TokenGameLevel[] = [
-  {
-    target: 10001,
-    wordName: 'Ten thousand one',
-    availableKeys: ['tth', 'o'],
-    targetCounts: { tth: 1, th: 0, h: 0, t: 0, o: 1 },
-  },
-  {
-    target: 10002,
-    wordName: 'Ten thousand two',
-    availableKeys: ['tth', 'o'],
-    targetCounts: { tth: 1, th: 0, h: 0, t: 0, o: 2 },
-  },
-  {
-    target: 10010,
-    wordName: 'Ten thousand ten',
-    availableKeys: ['tth', 't'],
-    targetCounts: { tth: 1, th: 0, h: 0, t: 1, o: 0 },
-  },
-  {
-    target: 10024,
-    wordName: 'Ten thousand twenty-four',
-    availableKeys: ['tth', 't', 'o'],
-    targetCounts: { tth: 1, th: 0, h: 0, t: 2, o: 4 },
-  },
-  {
-    target: 10033,
-    wordName: 'Ten thousand thirty-three',
-    availableKeys: ['tth', 't', 'o'],
-    targetCounts: { tth: 1, th: 0, h: 0, t: 3, o: 3 },
-  },
-  {
-    target: 10458,
-    wordName: 'Ten thousand four hundred fifty-eight',
-    availableKeys: ['tth', 'h', 't', 'o'],
-    targetCounts: { tth: 1, th: 0, h: 4, t: 5, o: 8 },
-  },
+  // Ones & Tens
+  buildGameLevel(7),
+  buildGameLevel(35),
+  buildGameLevel(80),
+  // Hundreds
+  buildGameLevel(142),
+  buildGameLevel(305),
+  buildGameLevel(620),
+  buildGameLevel(700),
+  buildGameLevel(984),
+  // Thousands
+  buildGameLevel(1005),
+  buildGameLevel(2340),
+  buildGameLevel(4089),
+  buildGameLevel(5600),
+  buildGameLevel(7209),
+  buildGameLevel(8010),
+  buildGameLevel(9465),
+  // Ten Thousands
+  buildGameLevel(10001),
+  buildGameLevel(10002),
+  buildGameLevel(10010),
+  buildGameLevel(10024),
+  buildGameLevel(10033),
+  buildGameLevel(10458),
+  buildGameLevel(11214),
+  buildGameLevel(13520),
+  buildGameLevel(20000),
+  buildGameLevel(45867),
 ];
 
 const EMPTY_COUNTS: Record<PlaceKey, number> = { tth: 0, th: 0, h: 0, t: 0, o: 0 };
@@ -266,6 +271,7 @@ interface TableMcqQuestion {
   correctAnswer: string;
   successNote: string;
   isNumericOptions?: boolean;
+  optionExplanations?: Record<string, string>;
 }
 
 // MCQs strictly based on the second NCERT table (11,214 · 13,520 · 20,000 · 45,867)
@@ -278,6 +284,11 @@ const TABLE_MCQ_QUESTIONS: TableMcqQuestion[] = [
     correctAnswer: '11,214',
     successNote: '1 TTh, 1 Th, 2 H, 1 T, 4 O makes 11,214.',
     isNumericOptions: true,
+    optionExplanations: {
+      '1,124': 'Wrong! 1,124 has 1 Th, 1 H, 2 T, 4 O — it is missing the Ten Thousands (TTh) digit.',
+      '11,241': 'Wrong! 11,241 has 4 Tens and 1 One — that does not match 1 T and 4 O.',
+      '12,114': 'Wrong! 12,114 has 2 Thousands and 1 Hundred — that does not match 1 Th and 2 H.',
+    },
   },
   {
     promptPrefix: 'How do we write ',
@@ -291,6 +302,14 @@ const TABLE_MCQ_QUESTIONS: TableMcqQuestion[] = [
     ],
     correctAnswer: 'Eleven thousand two hundred fourteen',
     successNote: '11,214 is written as Eleven thousand two hundred fourteen.',
+    optionExplanations: {
+      'Eleven thousand two hundred forty':
+        'Wrong! "Eleven thousand two hundred forty" is 11,240 in numbers — that does not match 11,214.',
+      'One thousand two hundred fourteen':
+        'Wrong! "One thousand two hundred fourteen" is 1,214 in numbers — that does not match 11,214.',
+      'Eleven thousand one hundred twenty-four':
+        'Wrong! "Eleven thousand one hundred twenty-four" is 11,124 in numbers — that does not match 11,214.',
+    },
   },
   {
     promptPrefix: 'How do we write ',
@@ -300,6 +319,14 @@ const TABLE_MCQ_QUESTIONS: TableMcqQuestion[] = [
     correctAnswer: '13,520',
     successNote: 'Thirteen thousand five hundred twenty is written as 13,520.',
     isNumericOptions: true,
+    optionExplanations: {
+      '1,352':
+        'Wrong! 1,352 in words is "One thousand three hundred fifty-two" — that does not match Thirteen thousand five hundred twenty.',
+      '13,502':
+        'Wrong! 13,502 in words is "Thirteen thousand five hundred two" — that does not match Thirteen thousand five hundred twenty.',
+      '31,520':
+        'Wrong! 31,520 in words is "Thirty-one thousand five hundred twenty" — that does not match Thirteen thousand five hundred twenty.',
+    },
   },
   {
     promptPrefix: 'How do we write ',
@@ -309,6 +336,11 @@ const TABLE_MCQ_QUESTIONS: TableMcqQuestion[] = [
     correctAnswer: '20,000',
     successNote: 'Twenty thousand is written as 20,000.',
     isNumericOptions: true,
+    optionExplanations: {
+      '2,000': 'Wrong! 2,000 in words is "Two thousand" — that does not match Twenty thousand.',
+      '20,002': 'Wrong! 20,002 in words is "Twenty thousand two" — that does not match Twenty thousand.',
+      '200,000': 'Wrong! 200,000 in words is "Two lakh" (Two hundred thousand) — that does not match Twenty thousand.',
+    },
   },
   {
     promptPrefix: 'How do we write ',
@@ -322,6 +354,14 @@ const TABLE_MCQ_QUESTIONS: TableMcqQuestion[] = [
     ],
     correctAnswer: 'Forty-five thousand eight hundred sixty-seven',
     successNote: '45,867 is written as Forty-five thousand eight hundred sixty-seven.',
+    optionExplanations: {
+      'Forty-five thousand eight hundred seventy-six':
+        'Wrong! "Forty-five thousand eight hundred seventy-six" is 45,876 in numbers — that does not match 45,867.',
+      'Fifty-four thousand eight hundred sixty-seven':
+        'Wrong! "Fifty-four thousand eight hundred sixty-seven" is 54,867 in numbers — that does not match 45,867.',
+      'Four thousand five hundred eighty-seven':
+        'Wrong! "Four thousand five hundred eighty-seven" is 4,587 in numbers — that does not match 45,867.',
+    },
   },
 ];
 
@@ -332,7 +372,7 @@ interface TableCommaRound {
   correctGapIndex: number;
 }
 
-// Comma placement rounds strictly from the second NCERT table
+// Comma placement rounds starting with the second NCERT table + extra Ten-Thousand practice
 const TABLE_COMMA_ROUNDS: TableCommaRound[] = [
   {
     raw: '11214',
@@ -358,6 +398,42 @@ const TABLE_COMMA_ROUNDS: TableCommaRound[] = [
     words: 'Forty-five thousand eight hundred sixty-seven',
     correctGapIndex: 1,
   },
+  {
+    raw: '10500',
+    formatted: '10,500',
+    words: 'Ten thousand five hundred',
+    correctGapIndex: 1,
+  },
+  {
+    raw: '27040',
+    formatted: '27,040',
+    words: 'Twenty-seven thousand forty',
+    correctGapIndex: 1,
+  },
+  {
+    raw: '38915',
+    formatted: '38,915',
+    words: 'Thirty-eight thousand nine hundred fifteen',
+    correctGapIndex: 1,
+  },
+  {
+    raw: '50005',
+    formatted: '50,005',
+    words: 'Fifty thousand five',
+    correctGapIndex: 1,
+  },
+  {
+    raw: '64280',
+    formatted: '64,280',
+    words: 'Sixty-four thousand two hundred eighty',
+    correctGapIndex: 1,
+  },
+  {
+    raw: '89104',
+    formatted: '89,104',
+    words: 'Eighty-nine thousand one hundred four',
+    correctGapIndex: 1,
+  },
 ];
 
 export const Page5: React.FC = () => {
@@ -375,11 +451,14 @@ export const Page5: React.FC = () => {
   const [lastAddedPlace, setLastAddedPlace] = useState<PlaceKey | null>(null);
   const [flyingToken, setFlyingToken] = useState<FlyingTokenEvent | null>(null);
   const [shakeDisplay, setShakeDisplay] = useState<boolean>(false);
+  const [checkStatus, setCheckStatus] = useState<'idle' | 'correct' | 'wrong'>('idle');
+  const [checkedTotal, setCheckedTotal] = useState<number | null>(null);
 
   // Table-based MCQ Quiz state (Number <-> Words)
   const [mcqIdx, setMcqIdx] = useState<number>(0);
   const [mcqSolved, setMcqSolved] = useState<boolean>(false);
   const [mcqWrongOpt, setMcqWrongOpt] = useState<string | null>(null);
+  const [mcqShakeOpt, setMcqShakeOpt] = useState<string | null>(null);
 
   // Table-based Comma Placement state
   const [commaIdx, setCommaIdx] = useState<number>(0);
@@ -439,13 +518,8 @@ export const Page5: React.FC = () => {
     counts.t * 10 +
     counts.o;
 
-  const isExactWin =
-    TOKEN_PLACES.every((p) => counts[p.key] === currentLevel.targetCounts[p.key]);
-
-  const isOvershot =
-    !isExactWin &&
-    (currentTotal > currentLevel.target ||
-      TOKEN_PLACES.some((p) => counts[p.key] > currentLevel.targetCounts[p.key]));
+  const isExactWin = checkStatus === 'correct';
+  const isWrongCheck = checkStatus === 'wrong';
 
   // Teacher Mode "Reveal Answers" support
   useEffect(() => {
@@ -453,6 +527,8 @@ export const Page5: React.FC = () => {
     if (stage === 'play') {
       setCounts({ ...currentLevel.targetCounts });
       setLastAddedPlace(null);
+      setCheckStatus('correct');
+      setCheckedTotal(currentLevel.target);
     } else if (stage === 'mcq') {
       setMcqSolved(true);
       setMcqWrongOpt(null);
@@ -472,7 +548,7 @@ export const Page5: React.FC = () => {
   // Determine Sezy's reactive mood during gameplay
   const sezyMood: MascotMood = isExactWin
     ? 'dance'
-    : isOvershot
+    : isWrongCheck
     ? 'sad'
     : currentTotal > 0
     ? 'happy'
@@ -486,6 +562,10 @@ export const Page5: React.FC = () => {
     setCounts(nextCounts);
     setHistory((prev) => [...prev, placeKey]);
     setLastAddedPlace(placeKey);
+    if (checkStatus !== 'idle') {
+      setCheckStatus('idle');
+      setCheckedTotal(null);
+    }
 
     const meta = PLACE_BY_KEY[placeKey];
     const nextFlyId = ++flyIdRef.current;
@@ -495,13 +575,6 @@ export const Page5: React.FC = () => {
     flyTimerRef.current = window.setTimeout(() => {
       setFlyingToken((curr) => (curr && curr.id === nextFlyId ? null : curr));
     }, 650);
-
-    // Gentle shake if this tap overshoots that place's target digit
-    if (nextCounts[placeKey] > currentLevel.targetCounts[placeKey]) {
-      setShakeDisplay(true);
-      if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
-      shakeTimerRef.current = window.setTimeout(() => setShakeDisplay(false), 380);
-    }
   };
 
   const handleRemoveToken = (placeKey: PlaceKey) => {
@@ -513,6 +586,10 @@ export const Page5: React.FC = () => {
       return [...prev.slice(0, idx), ...prev.slice(idx + 1)];
     });
     setLastAddedPlace(placeKey);
+    if (checkStatus !== 'idle') {
+      setCheckStatus('idle');
+      setCheckedTotal(null);
+    }
   };
 
   const handleUndo = () => {
@@ -521,6 +598,23 @@ export const Page5: React.FC = () => {
     setHistory((prev) => prev.slice(0, -1));
     setCounts((prev) => ({ ...prev, [lastKey]: Math.max(0, prev[lastKey] - 1) }));
     setLastAddedPlace(lastKey);
+    if (checkStatus !== 'idle') {
+      setCheckStatus('idle');
+      setCheckedTotal(null);
+    }
+  };
+
+  const handleCheckNumber = () => {
+    if (isExactWin || currentTotal === 0) return;
+    setCheckedTotal(currentTotal);
+    if (currentTotal === currentLevel.target) {
+      setCheckStatus('correct');
+    } else {
+      setCheckStatus('wrong');
+      setShakeDisplay(true);
+      if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
+      shakeTimerRef.current = window.setTimeout(() => setShakeDisplay(false), 380);
+    }
   };
 
   const handleResetLevel = () => {
@@ -528,6 +622,8 @@ export const Page5: React.FC = () => {
     setHistory([]);
     setLastAddedPlace(null);
     setFlyingToken(null);
+    setCheckStatus('idle');
+    setCheckedTotal(null);
   };
 
   const handleNextLevel = () => {
@@ -537,10 +633,13 @@ export const Page5: React.FC = () => {
       setHistory([]);
       setLastAddedPlace(null);
       setFlyingToken(null);
+      setCheckStatus('idle');
+      setCheckedTotal(null);
     } else {
       setMcqIdx(0);
       setMcqSolved(false);
       setMcqWrongOpt(null);
+      setMcqShakeOpt(null);
       setStage('mcq');
     }
   };
@@ -553,12 +652,14 @@ export const Page5: React.FC = () => {
     if (option === currentMcq.correctAnswer) {
       setMcqSolved(true);
       setMcqWrongOpt(null);
+      setMcqShakeOpt(null);
     } else {
       setMcqWrongOpt(option);
+      setMcqShakeOpt(option);
       if (wrongFeedbackTimerRef.current) window.clearTimeout(wrongFeedbackTimerRef.current);
       wrongFeedbackTimerRef.current = window.setTimeout(() => {
-        setMcqWrongOpt(null);
-      }, 650);
+        setMcqShakeOpt(null);
+      }, 550);
     }
   };
 
@@ -567,6 +668,7 @@ export const Page5: React.FC = () => {
       setMcqIdx((prev) => prev + 1);
       setMcqSolved(false);
       setMcqWrongOpt(null);
+      setMcqShakeOpt(null);
     } else {
       setCommaIdx(0);
       setCommaSolved(false);
@@ -587,7 +689,7 @@ export const Page5: React.FC = () => {
       setCommaHint('');
     } else {
       setWrongGapIdx(gapIdx);
-      setCommaHint('Wrong place, try again!');
+      setCommaHint('Wrong! Try again — count 3 digits from the right.');
       if (wrongFeedbackTimerRef.current) window.clearTimeout(wrongFeedbackTimerRef.current);
       wrongFeedbackTimerRef.current = window.setTimeout(() => {
         setWrongGapIdx(null);
@@ -612,9 +714,12 @@ export const Page5: React.FC = () => {
     setHistory([]);
     setLastAddedPlace(null);
     setFlyingToken(null);
+    setCheckStatus('idle');
+    setCheckedTotal(null);
     setMcqIdx(0);
     setMcqSolved(false);
     setMcqWrongOpt(null);
+    setMcqShakeOpt(null);
     setCommaIdx(0);
     setCommaSolved(false);
     setWrongGapIdx(null);
@@ -671,7 +776,7 @@ export const Page5: React.FC = () => {
 
   const handleRootTap = useDoubleTapHandler(handleStageTap, handleStageBack);
 
-  const availableTokens = currentLevel.availableKeys.map((k) => PLACE_BY_KEY[k]);
+  const availableTokens = TOKEN_PLACES;
 
   return (
     <div
@@ -703,7 +808,7 @@ export const Page5: React.FC = () => {
 
             <p className="text-base sm:text-xl text-gray-600">
               Tap anywhere to start building numbers beyond{' '}
-              <strong className="text-gray-900 tabular-nums">10,000</strong>!
+              <strong className="text-gray-900 tabular-nums whitespace-nowrap">10,000</strong>!
             </p>
           </motion.div>
         )}
@@ -735,11 +840,11 @@ export const Page5: React.FC = () => {
               <div className="flex items-center justify-between gap-4 mb-3 shrink-0">
                 <div>
                   <p className="text-sm font-medium text-indigo-600 mb-0.5">
-                    Token Game · Level {levelIdx + 1} of {GAME_LEVELS.length} · {currentLevel.wordName}
+                    Token Game · Level {levelIdx + 1} of {GAME_LEVELS.length}
                   </p>
                   <h1 className="text-3xl font-bold text-gray-900 tracking-tight leading-tight">
                     Build{' '}
-                    <span className="text-blue-600 tabular-nums">
+                    <span className="text-blue-600 tabular-nums whitespace-nowrap">
                       {formatNumber(currentLevel.target)}
                     </span>{' '}
                     using tokens
@@ -783,19 +888,19 @@ export const Page5: React.FC = () => {
                 className={`flex-1 min-h-0 bg-white border-2 rounded-2xl p-4 flex flex-col justify-between gap-3 overflow-hidden transition-colors ${
                   isExactWin
                     ? 'border-emerald-400 cursor-pointer'
-                    : isOvershot
+                    : isWrongCheck
                     ? 'border-rose-300 cursor-default'
                     : 'border-gray-200 cursor-default'
                 }`}
               >
-                {/* UPPER ZONE: ANIMATED LIVE NUMBER & WORD DISPLAY */}
+                {/* UPPER ZONE: ANIMATED LIVE NUMBER & CHECK RESULT */}
                 <motion.div
                   animate={shakeDisplay ? { x: [0, -7, 7, -5, 5, 0] } : { x: 0 }}
                   transition={{ duration: 0.34 }}
                   className={`flex-1 min-h-0 rounded-2xl border p-4 flex flex-col justify-between transition-colors ${
                     isExactWin
                       ? 'bg-emerald-50/60 border-emerald-200'
-                      : isOvershot
+                      : isWrongCheck
                       ? 'bg-rose-50/50 border-rose-200'
                       : 'bg-slate-50/80 border-gray-200'
                   }`}
@@ -807,7 +912,6 @@ export const Page5: React.FC = () => {
                       const isNonZero = digit > 0;
                       const isPartOfNumber = currentTotal >= place.value;
                       const isJustAdded = lastAddedPlace === place.key;
-                      const isOverThisPlace = digit > currentLevel.targetCounts[place.key];
                       const hasFlyingHere = flyingToken?.placeKey === place.key;
 
                       return (
@@ -834,8 +938,8 @@ export const Page5: React.FC = () => {
                               className={`rounded-xl border-2 py-2 px-2 text-center transition-colors ${
                                 isExactWin
                                   ? 'bg-white border-emerald-400'
-                                  : isOverThisPlace
-                                  ? 'bg-rose-50 border-rose-400'
+                                  : isWrongCheck
+                                  ? 'bg-rose-50/70 border-rose-300'
                                   : isNonZero
                                   ? `${place.reelActiveBg} ${place.reelActiveBorder}`
                                   : isPartOfNumber
@@ -862,7 +966,7 @@ export const Page5: React.FC = () => {
                                     className={`text-5xl font-bold tabular-nums leading-none ${
                                       isExactWin
                                         ? 'text-emerald-700'
-                                        : isOverThisPlace
+                                        : isWrongCheck && isNonZero
                                         ? 'text-rose-600'
                                         : isNonZero
                                         ? place.reelText
@@ -902,7 +1006,7 @@ export const Page5: React.FC = () => {
                     })}
                   </div>
 
-                  {/* Live Addition Equation + Full Number + Word Format Display */}
+                  {/* Live Addition Equation (Word Format reveals on Check Number) */}
                   {(() => {
                     const activeTerms = TOKEN_PLACES.filter((p) => counts[p.key] > 0).map((p) => ({
                       key: p.key,
@@ -914,7 +1018,7 @@ export const Page5: React.FC = () => {
                       <div className="flex flex-col items-center justify-center text-center gap-1 pt-1">
                         {currentTotal === 0 ? (
                           <span className="text-lg font-medium text-gray-400">
-                            Tap a token below to begin
+                            Tap tokens below, then click Check Number
                           </span>
                         ) : (
                           <>
@@ -940,7 +1044,7 @@ export const Page5: React.FC = () => {
                                 className={`text-3xl tracking-tight ${
                                   isExactWin
                                     ? 'text-emerald-700'
-                                    : isOvershot
+                                    : isWrongCheck
                                     ? 'text-rose-600'
                                     : 'text-gray-900'
                                 }`}
@@ -949,29 +1053,27 @@ export const Page5: React.FC = () => {
                               </span>
                             </motion.div>
 
-                            <motion.div
-                              key={`word-${currentTotal}`}
-                              initial={{ opacity: 0.5 }}
-                              animate={{ opacity: 1 }}
-                              transition={{ duration: 0.18 }}
-                              className={`text-lg font-semibold ${
-                                isExactWin
-                                  ? 'text-emerald-800'
-                                  : isOvershot
-                                  ? 'text-rose-700'
-                                  : 'text-indigo-700'
-                              }`}
-                            >
-                              {numberToWords(currentTotal)}
-                            </motion.div>
+                            {(isExactWin || isWrongCheck) && checkedTotal !== null && (
+                              <motion.div
+                                key={`word-${checkedTotal}-${checkStatus}`}
+                                initial={{ opacity: 0, y: 3 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.2 }}
+                                className={`text-lg font-semibold ${
+                                  isExactWin ? 'text-emerald-800' : 'text-rose-700'
+                                }`}
+                              >
+                                {numberToWords(checkedTotal)}
+                              </motion.div>
+                            )}
                           </>
                         )}
                       </div>
                     );
                   })()}
 
-                  {/* Live Status Strip (Win / Overshoot / Target Progress) */}
-                  <div className="min-h-[38px] flex items-center justify-center">
+                  {/* Check Number / Win / Wrong Feedback Strip */}
+                  <div className="min-h-[44px] flex items-center justify-center">
                     <AnimatePresence mode="wait">
                       {isExactWin && (
                         <motion.div
@@ -980,12 +1082,12 @@ export const Page5: React.FC = () => {
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0 }}
                           role="status"
-                          className="flex items-center gap-4"
+                          className="flex flex-wrap items-center justify-center gap-4"
                         >
-                          <div className="inline-flex items-center gap-2 text-emerald-700 font-bold text-base">
+                          <div className="inline-flex items-center gap-2 text-emerald-700 font-bold text-sm sm:text-base">
                             <CheckCircle2 size={20} className="shrink-0" />
                             <span>
-                              Awesome! You built {formatNumber(currentLevel.target)}!
+                              Correct! You built {formatNumber(currentLevel.target)} (&ldquo;{currentLevel.wordName}&rdquo;)!
                             </span>
                           </div>
                           <button
@@ -994,7 +1096,7 @@ export const Page5: React.FC = () => {
                               e.stopPropagation();
                               handleNextLevel();
                             }}
-                            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition-colors cursor-pointer"
                           >
                             <span>
                               {levelIdx < GAME_LEVELS.length - 1
@@ -1006,42 +1108,53 @@ export const Page5: React.FC = () => {
                         </motion.div>
                       )}
 
-                      {isOvershot && !isExactWin && (
+                      {isWrongCheck && checkedTotal !== null && (
                         <motion.div
-                          key="over-bar"
+                          key={`wrong-bar-${checkedTotal}`}
                           initial={{ opacity: 0, y: 6 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0 }}
                           role="alert"
-                          className="inline-flex items-center gap-2 text-rose-700 font-medium text-sm"
+                          className="flex flex-wrap items-center justify-center gap-3"
                         >
-                          <XCircle size={17} className="shrink-0" />
-                          <span>
-                            Oops! Too many tokens for one place — tap{' '}
-                            <strong className="font-semibold">−</strong> or{' '}
-                            <strong className="font-semibold">Undo</strong> to fix it.
-                          </span>
+                          <div className="inline-flex items-center gap-2 text-rose-700 font-semibold text-sm">
+                            <XCircle size={17} className="shrink-0" />
+                            <span>
+                              You built {formatNumber(checkedTotal)} (&ldquo;{numberToWords(checkedTotal)}&rdquo;) — it&apos;s wrong, try again!
+                            </span>
+                          </div>
                         </motion.div>
                       )}
 
-                      {!isExactWin && !isOvershot && (
-                        <motion.p
-                          key="play-tip"
+                      {!isExactWin && !isWrongCheck && (
+                        <motion.div
+                          key="check-bar"
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
-                          className="text-xs font-medium text-gray-500"
+                          className="flex items-center justify-center gap-3"
                         >
-                          Tap tokens below — watch the number and its word name update live!
-                        </motion.p>
+                          <button
+                            type="button"
+                            disabled={currentTotal === 0}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleCheckNumber();
+                            }}
+                            className="inline-flex items-center gap-2 px-6 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-gray-200 disabled:text-gray-400 text-white font-semibold text-sm transition-colors cursor-pointer disabled:cursor-not-allowed shadow-xs"
+                          >
+                            <CheckCircle2 size={16} />
+                            <span>Check Number</span>
+                          </button>
+                        </motion.div>
                       )}
                     </AnimatePresence>
                   </div>
                 </motion.div>
 
-                {/* LOWER ZONE: INTERACTIVE TOKEN LAUNCHER DECK */}
+                {/* LOWER ZONE: INTERACTIVE TOKEN LAUNCHER DECK (ALL 5 TOKENS) */}
                 <div className="shrink-0">
-                  <div className="flex items-center justify-center gap-3">
+                  <div className="flex items-center justify-center gap-2.5">
                     {availableTokens.map((token) => {
                       const count = counts[token.key];
                       const isDisabled = isExactWin || count >= 9;
@@ -1049,7 +1162,7 @@ export const Page5: React.FC = () => {
                       return (
                         <div
                           key={token.key}
-                          className="relative flex-1 max-w-[196px]"
+                          className="relative flex-1 max-w-[188px]"
                         >
                           <button
                             type="button"
@@ -1111,7 +1224,13 @@ export const Page5: React.FC = () => {
           >
             <h1 className="text-2xl sm:text-4xl font-bold text-gray-900 tracking-tight leading-tight mb-3 text-balance">
               {currentMcq.promptPrefix}
-              <span className="text-blue-600 tabular-nums">{currentMcq.highlight}</span>
+              <span
+                className={`text-blue-600 tabular-nums inline-block whitespace-nowrap ${
+                  currentMcq.highlight.length > 20 ? 'text-base sm:text-3xl md:text-4xl' : ''
+                }`}
+              >
+                {currentMcq.highlight}
+              </span>
               {currentMcq.promptSuffix}
             </h1>
             <p className="text-sm sm:text-base text-gray-600 mb-7">
@@ -1129,6 +1248,7 @@ export const Page5: React.FC = () => {
               {currentMcq.options.map((opt) => {
                 const isCorrect = opt === currentMcq.correctAnswer;
                 const isWrong = mcqWrongOpt === opt;
+                const isShaking = mcqShakeOpt === opt;
 
                 return (
                   <motion.button
@@ -1141,7 +1261,7 @@ export const Page5: React.FC = () => {
                         handleMcqPick(opt);
                       }
                     }}
-                    animate={isWrong ? { x: [0, -6, 6, -4, 4, 0] } : { x: 0 }}
+                    animate={isShaking ? { x: [0, -6, 6, -4, 4, 0] } : { x: 0 }}
                     transition={{ duration: 0.3 }}
                     className={`px-5 py-4 rounded-2xl border-2 font-semibold transition-colors ${
                       currentMcq.isNumericOptions
@@ -1167,15 +1287,17 @@ export const Page5: React.FC = () => {
               <AnimatePresence mode="wait">
                 {mcqWrongOpt && !mcqSolved && (
                   <motion.div
-                    key="mcq-wrong"
+                    key={`mcq-wrong-${mcqWrongOpt}`}
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
                     role="alert"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium"
+                    className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-medium max-w-2xl text-left"
                   >
-                    <XCircle size={17} className="shrink-0" />
-                    <span>Wrong answer, try again!</span>
+                    <XCircle size={18} className="text-rose-600 shrink-0" />
+                    <span>
+                      {currentMcq.optionExplanations?.[mcqWrongOpt] ?? 'Wrong answer, try again!'}
+                    </span>
                   </motion.div>
                 )}
 
@@ -1207,114 +1329,18 @@ export const Page5: React.FC = () => {
             transition={{ duration: 0.25, ease: 'easeOut' }}
             className="w-full max-w-3xl mx-auto flex flex-col items-center justify-center text-center px-4"
           >
-            <h1 className="text-3xl sm:text-5xl font-bold text-gray-900 tracking-tight leading-tight mb-3 text-balance">
-              Where does the comma go in{' '}
-              <span className="text-blue-600 tabular-nums">{currentCommaRound.raw}</span>?
-            </h1>
-            <p className="text-sm sm:text-lg text-gray-600 mb-8">
-              Select the right place and tap for the comma.
-            </p>
-
-            {/* Interactive Digit & Comma Slot Strip */}
-            <div
-              onClick={(e) => {
-                if (!commaSolved) e.stopPropagation();
-              }}
-              className={`bg-white border border-gray-200 rounded-2xl px-4 sm:px-8 py-6 sm:py-8 mb-6 shadow-xs ${
-                commaSolved ? 'cursor-pointer' : 'cursor-default'
-              }`}
-            >
-              <div className="flex items-center justify-center flex-nowrap">
-                {currentCommaRound.raw.split('').map((digit, idx, arr) => {
-                  const isLast = idx === arr.length - 1;
-                  const isRightGroup = idx >= arr.length - 3;
-                  const isCorrectGap = idx === currentCommaRound.correctGapIndex;
-                  const isWrongGap = wrongGapIdx === idx;
-
-                  return (
-                    <React.Fragment key={`${commaIdx}-${idx}`}>
-                      <div
-                        className={`w-12 h-16 sm:w-16 sm:h-20 rounded-xl border-2 flex items-center justify-center text-3xl sm:text-4xl font-bold tabular-nums transition-colors ${
-                          commaSolved
-                            ? isRightGroup
-                              ? 'bg-gray-50 border-gray-200 text-gray-900'
-                              : 'bg-blue-50 border-blue-300 text-blue-700'
-                            : 'bg-gray-50 border-gray-200 text-gray-900'
-                        }`}
-                      >
-                        {digit}
-                      </div>
-
-                      {!isLast && (
-                        <div className="flex items-center mx-1 sm:mx-1.5">
-                          <motion.button
-                            type="button"
-                            disabled={commaSolved}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleGapClick(idx);
-                            }}
-                            animate={isWrongGap ? { x: [0, -5, 5, -4, 4, 0] } : { x: 0 }}
-                            transition={{ duration: 0.3 }}
-                            aria-label={`Place comma after digit ${idx + 1}`}
-                            className={`w-8 h-12 sm:w-10 sm:h-14 rounded-lg flex items-center justify-center text-3xl sm:text-4xl font-bold transition-colors ${
-                              commaSolved && isCorrectGap
-                                ? 'bg-emerald-100 border-2 border-emerald-500 text-emerald-700 cursor-default'
-                                : commaSolved
-                                ? 'bg-transparent border border-transparent text-transparent cursor-default'
-                                : isWrongGap
-                                ? 'bg-rose-100 border-2 border-rose-400 text-rose-600 cursor-pointer'
-                                : 'bg-blue-50/60 hover:bg-blue-100 border-2 border-dashed border-blue-300 hover:border-blue-500 text-blue-500 cursor-pointer'
-                            }`}
-                          >
-                            {commaSolved && isCorrectGap ? ',' : isWrongGap ? '×' : ','}
-                          </motion.button>
-                        </div>
-                      )}
-                    </React.Fragment>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="min-h-[68px] flex flex-col items-center justify-start">
-              <AnimatePresence mode="wait">
-                {commaHint && !commaSolved && (
-                  <motion.div
-                    key="comma-wrong"
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    role="alert"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium"
-                  >
-                    <XCircle size={17} className="shrink-0" />
-                    <span>{commaHint}</span>
-                  </motion.div>
-                )}
-
-                {commaSolved && (
-                  <motion.div
-                    key="comma-solved"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    role="status"
-                    className="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900"
-                  >
-                    <CheckCircle2 size={20} className="text-emerald-600 shrink-0" />
-                    <span className="text-sm sm:text-base font-medium">
-                      Great!{' '}
-                      <strong className="tabular-nums text-emerald-800">
-                        {currentCommaRound.formatted}
-                      </strong>{' '}
-                      is read as{' '}
-                      <strong className="text-emerald-900">{currentCommaRound.words}</strong>.
-                    </span>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+            <CommaPlacementBox
+              roundKey={`p5-${commaIdx}`}
+              raw={currentCommaRound.raw}
+              formatted={currentCommaRound.formatted}
+              words={currentCommaRound.words}
+              correctGapIndex={currentCommaRound.correctGapIndex}
+              solved={commaSolved}
+              wrongGapIdx={wrongGapIdx}
+              hint={commaHint}
+              onGapClick={handleGapClick}
+              progressLabel={`Question ${commaIdx + 1} of ${TABLE_COMMA_ROUNDS.length}`}
+            />
           </motion.div>
         )}
 
@@ -1334,13 +1360,13 @@ export const Page5: React.FC = () => {
 
             <h1 className="text-3xl sm:text-5xl font-bold text-gray-900 tracking-tight leading-tight mb-3 text-balance">
               Awesome! You mastered{' '}
-              <span className="text-blue-600">Beyond 10,000</span>!
+              <span className="text-blue-600 whitespace-nowrap">Beyond 10,000</span>!
             </h1>
 
             <p className="text-base sm:text-lg text-gray-600 mb-8 max-w-md">
               You built numbers from{' '}
-              <strong className="text-gray-900 tabular-nums">10,001</strong> to{' '}
-              <strong className="text-gray-900 tabular-nums">45,867</strong>, read them in words, and placed commas in the right spot.
+              <strong className="text-gray-900 tabular-nums whitespace-nowrap">7</strong> to{' '}
+              <strong className="text-gray-900 tabular-nums whitespace-nowrap">45,867</strong> across Ones, Tens, Hundreds, Thousands, and Ten Thousands!
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3">
